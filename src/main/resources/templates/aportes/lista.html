@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Aportes')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="titulo-pagina">
+        <h1>Aportes</h1>
+        <p class="sub">Ahorro mensual de los asociados</p>
+    </div>
+
+    <div class="rejilla rejilla-3-1">
+        <section class="tarjeta">
+            <div class="tarjeta-titulo">
+                <h2 th:text="${filtrado != null} ? 'Aportes de ' + ${filtrado.nombreCompleto} : 'Historial'">Historial</h2>
+                <a th:if="${filtrado != null}" th:href="@{/aportes}" class="chip">Quitar filtro &times;</a>
+            </div>
+            <p class="resumen-lista">
+                <span th:text="${#lists.size(aportes)} + (${#lists.size(aportes) == 1} ? ' aporte' : ' aportes')">0 aportes</span>
+                · total <strong th:text="'$' + ${#numbers.formatDecimal(totalLista, 1, 'POINT', 0, 'COMMA')}">$0</strong>
+            </p>
+            <div class="tabla-caja">
+                <table>
+                    <thead><tr><th scope="col" th:if="${filtrado == null}">Asociado</th><th scope="col">Tipo</th><th scope="col">Fecha</th><th scope="col" class="num">Valor</th><th scope="col"><span class="oculto">Acciones</span></th></tr></thead>
+                    <tbody>
+                    <tr th:each="ap : ${aportes}">
+                        <td th:if="${filtrado == null}"><a th:href="@{/asociados/{id}(id=${ap.asociado.id})}" th:text="${ap.asociado.nombreCompleto}">Nombre</a></td>
+                        <td><span class="etiqueta" th:classappend="${ap.tipo.name() == 'AHORRO_VOLUNTARIO'} ? 'e-voluntario' : 'e-obligatorio'"
+                                  th:text="${ap.tipo.etiqueta}">Tipo</span></td>
+                        <td th:text="${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">Fecha</td>
+                        <td class="num" th:text="'$' + ${#numbers.formatDecimal(ap.valor, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                        <td class="num">
+                            <form class="en-linea" th:action="@{/aportes/{id}/eliminar(id=${ap.id})}" method="post"
+                                  onsubmit="return confirm('¿Eliminar este aporte? No se puede deshacer.')">
+                                <input type="hidden" name="asociadoId" th:if="${filtrado != null}" th:value="${filtrado.id}">
+                                <button class="btn-icono" type="submit" title="Eliminar aporte"
+                                        th:attr="aria-label='Eliminar aporte de ' + ${ap.asociado.nombreCompleto} + ' del ' + ${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">
+                                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(aportes)}"><td th:colspan="${filtrado == null ? 5 : 4}" class="vacio">No hay aportes registrados. Usa el formulario para registrar el primero.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="tarjeta pegajosa">
+            <h2>Registrar aporte</h2>
+            <form th:action="@{/aportes}" method="post">
+                <input type="hidden" name="volver" value="filtro" th:if="${filtrado != null}">
+                <div class="campo mb">
+                    <label for="asociadoId">Asociado *</label>
+                    <select id="asociadoId" name="asociadoId" required>
+                        <option value="" disabled th:selected="${seleccionado == null}">Selecciona…</option>
+                        <option th:each="a : ${asociados}" th:value="${a.id}" th:text="${a.nombreCompleto}"
+                                th:selected="${a.id == seleccionado}">Nombre</option>
+                    </select>
+                    <span class="ayuda">Solo aparecen asociados activos</span>
+                </div>
+                <div class="campo mb">
+                    <label for="tipo">Tipo *</label>
+                    <select id="tipo" name="tipo" required>
+                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Tipo</option>
+                    </select>
+                </div>
+                <div class="campo mb">
+                    <label for="valor">Valor *</label>
+                    <div class="con-prefijo">
+                        <span aria-hidden="true">$</span>
+                        <input id="valor" name="valor" type="number" min="1000" step="1000" inputmode="numeric" required>
+                    </div>
+                </div>
+                <div class="campo mb">
+                    <label for="fecha">Fecha *</label>
+                    <input id="fecha" name="fecha" type="date" th:value="${hoy}" th:max="${hoy}" required>
+                </div>
+                <button class="btn btn-bloque" type="submit">Registrar aporte</button>
+            </form>
+        </section>
+    </div>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

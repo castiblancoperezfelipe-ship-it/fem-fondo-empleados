@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Aviso')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor angosto">
+    <div class="tarjeta estado-vacio">
+        <svg class="estado-icono" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M9 4h14l6 8-13 16L3 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        <h1 th:text="${titulo != null} ? ${titulo} : 'No encontramos eso'">No encontramos eso</h1>
+        <p class="sub" th:text="${mensaje}">Mensaje</p>
+        <div class="acciones centrado">
+            <a href="javascript:history.back()" class="btn btn-secundario">Volver atrás</a>
+            <a th:href="@{/}" class="btn">Ir al inicio</a>
+        </div>
+    </div>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>
