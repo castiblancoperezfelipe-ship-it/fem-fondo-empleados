@@ -4,6 +4,8 @@ import com.rubi.fem.modelo.Prestamo;
 import com.rubi.fem.modelo.Empleado;
 import com.rubi.fem.modelo.EstadoPrestamo;
 import com.rubi.fem.repositorio.ConsultasHibernate;
+import com.rubi.fem.modelo.Firma;
+import com.rubi.fem.servicio.ActualizacionServicio;
 import com.rubi.fem.servicio.CargoServicio;
 import com.rubi.fem.servicio.PrestamoServicio;
 import com.rubi.fem.servicio.EmpleadoServicio;
@@ -31,9 +33,11 @@ public class EmpleadoControlador {
     private final CargoServicio cargos;
     private final ConsultasHibernate consultas;
     private final PrestamoServicio prestamoServicio;
+    private final ActualizacionServicio actualizaciones;
 
-    public EmpleadoControlador(EmpleadoServicio servicio, CargoServicio cargos,
-                               ConsultasHibernate consultas, PrestamoServicio prestamoServicio) {
+    public EmpleadoControlador(EmpleadoServicio servicio, CargoServicio cargos, ConsultasHibernate consultas,
+                               PrestamoServicio prestamoServicio, ActualizacionServicio actualizaciones) {
+        this.actualizaciones = actualizaciones;
         this.servicio = servicio;
         this.cargos = cargos;
         this.consultas = consultas;
@@ -79,13 +83,15 @@ public class EmpleadoControlador {
                 flash.addFlashAttribute("ok", "Empleado registrado: " + nuevo.getNombreCompleto());
                 return "redirect:/empleados/" + nuevo.getId();
             }
-            servicio.actualizar(empleado.getId(), empleado);
-            flash.addFlashAttribute("ok", "Datos actualizados");
-            return "redirect:/empleados/" + empleado.getId();
+            // RN-07: el cambio queda pendiente hasta que el empleado lo firme con su código
+            Firma f = actualizaciones.solicitar(empleado.getId(), empleado);
+            flash.addFlashAttribute("ok", "La actualización quedó pendiente de firma. Se envió un código por WhatsApp a "
+                    + f.getNombreFirmante() + " (celular " + f.getCelularOculto() + ").");
+            return "redirect:/firmas/" + f.getId();
         } catch (ReglaNegocioException e) {
             // El servicio dice qué campo falló (documento o celular repetido, cargo...)
             if (e.getCampo() != null) errores.rejectValue(e.getCampo(), "regla", e.getMessage());
-            else errores.reject("regla", e.getMessage());
+            else model.addAttribute("errorGeneral", e.getMessage());
             return formulario(model);
         }
     }
@@ -104,6 +110,7 @@ public class EmpleadoControlador {
         model.addAttribute("deudaVigente", vigentes.stream().map(Prestamo::getSaldoPendiente)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
         model.addAttribute("capacidad", prestamoServicio.capacidad(id));   // RN-05
+        model.addAttribute("actualizaciones", actualizaciones.historial(id)); // RF-13
         return "empleados/detalle";
     }
 

@@ -154,6 +154,29 @@
                     </div>
                 </div>
             </div>
+
+            <div class="tarjeta mt">
+                <div class="tarjeta-titulo">
+                    <h2>Actualizaciones de datos</h2>
+                    <span class="suave">Se aplican solo con la firma del empleado</span>
+                </div>
+                <div class="tabla-caja">
+                    <table>
+                        <thead><tr><th scope="col">#</th><th scope="col">Solicitada</th><th scope="col">Cambios</th>
+                            <th scope="col">Estado</th><th scope="col">Aplicada</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${actualizaciones}">
+                            <td th:text="'#' + ${s.id}">1</td>
+                            <td class="tabular" th:text="${#temporals.format(s.creadaEl, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                            <td class="cambios" th:text="${s.resumenCambios}">Celular: 310 → 320</td>
+                            <td><span class="etiqueta" th:classappend="'e-' + ${s.estado}" th:text="${s.estado.etiqueta}">Estado</span></td>
+                            <td class="tabular" th:text="${s.aplicadaEl} ? ${#temporals.format(s.aplicadaEl, 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(actualizaciones)}"><td colspan="5" class="vacio">Sin cambios de datos.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </section>
 </main>
