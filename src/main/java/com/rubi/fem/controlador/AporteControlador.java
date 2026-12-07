@@ -1,10 +1,10 @@
 package com.rubi.fem.controlador;
 
 import com.rubi.fem.modelo.Aporte;
-import com.rubi.fem.modelo.Asociado;
+import com.rubi.fem.modelo.Empleado;
 import com.rubi.fem.modelo.TipoAporte;
 import com.rubi.fem.repositorio.AporteRepositorio;
-import com.rubi.fem.repositorio.AsociadoRepositorio;
+import com.rubi.fem.repositorio.EmpleadoRepositorio;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,46 +21,46 @@ import java.util.List;
 public class AporteControlador {
 
     private final AporteRepositorio aportes;
-    private final AsociadoRepositorio asociados;
+    private final EmpleadoRepositorio empleados;
 
-    public AporteControlador(AporteRepositorio aportes, AsociadoRepositorio asociados) {
+    public AporteControlador(AporteRepositorio aportes, EmpleadoRepositorio empleados) {
         this.aportes = aportes;
-        this.asociados = asociados;
+        this.empleados = empleados;
     }
 
     @ModelAttribute("activo")
     public String menu() { return "aportes"; }
 
-    /** Lista de aportes. Con ?asociadoId=N filtra el historial y deja a esa persona elegida en el formulario. */
+    /** Lista de aportes. Con ?empleadoId=N filtra el historial y deja a esa persona elegida en el formulario. */
     @GetMapping
-    public String listar(@RequestParam(required = false) Long asociadoId, Model model) {
-        List<Aporte> lista = aportes.listarConAsociado();
-        if (asociadoId != null) {
-            lista = lista.stream().filter(ap -> ap.getAsociado().getId().equals(asociadoId)).toList();
-            asociados.findById(asociadoId).ifPresent(a -> model.addAttribute("filtrado", a));
+    public String listar(@RequestParam(required = false) Long empleadoId, Model model) {
+        List<Aporte> lista = aportes.listarConEmpleado();
+        if (empleadoId != null) {
+            lista = lista.stream().filter(ap -> ap.getEmpleado().getId().equals(empleadoId)).toList();
+            empleados.findById(empleadoId).ifPresent(a -> model.addAttribute("filtrado", a));
         }
         model.addAttribute("aportes", lista);
         model.addAttribute("totalLista", lista.stream().map(Aporte::getValor).reduce(BigDecimal.ZERO, BigDecimal::add));
-        model.addAttribute("asociados", asociados.findAllByOrderByApellidosAsc()
-                .stream().filter(Asociado::isActivo).toList());
+        model.addAttribute("empleados", empleados.findAllByOrderByApellidosAsc()
+                .stream().filter(Empleado::isActivo).toList());
         model.addAttribute("tipos", TipoAporte.values());
-        model.addAttribute("seleccionado", asociadoId);
+        model.addAttribute("seleccionado", empleadoId);
         model.addAttribute("hoy", LocalDate.now());
         return "aportes/lista";
     }
 
     @PostMapping
-    public String registrar(@RequestParam(required = false) Long asociadoId,
+    public String registrar(@RequestParam(required = false) Long empleadoId,
                             @RequestParam(required = false) BigDecimal valor,
                             @RequestParam(required = false) TipoAporte tipo,
                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
                             @RequestParam(required = false) String volver,
                             RedirectAttributes flash) {
-        String destino = "redirect:/aportes" + (asociadoId != null && "filtro".equals(volver) ? "?asociadoId=" + asociadoId : "");
+        String destino = "redirect:/aportes" + (empleadoId != null && "filtro".equals(volver) ? "?empleadoId=" + empleadoId : "");
         String error = null;
-        Asociado a = null;
-        if (asociadoId == null) error = "Selecciona el asociado que hace el aporte";
-        else if ((a = asociados.findById(asociadoId).orElse(null)) == null) error = "El asociado no existe";
+        Empleado a = null;
+        if (empleadoId == null) error = "Selecciona el empleado que hace el aporte";
+        else if ((a = empleados.findById(empleadoId).orElse(null)) == null) error = "El empleado no existe";
         else if (!a.isActivo()) error = a.getNombreCompleto() + " está retirado del fondo y no puede registrar aportes";
         else if (tipo == null) error = "Selecciona el tipo de aporte";
         else if (valor == null || valor.signum() <= 0) error = "El valor del aporte debe ser mayor a 0";
@@ -77,7 +77,7 @@ public class AporteControlador {
     }
 
     @PostMapping("/{id}/eliminar")
-    public String eliminar(@PathVariable Long id, @RequestParam(required = false) Long asociadoId,
+    public String eliminar(@PathVariable Long id, @RequestParam(required = false) Long empleadoId,
                            RedirectAttributes flash) {
         if (aportes.existsById(id)) {
             aportes.deleteById(id);
@@ -85,6 +85,6 @@ public class AporteControlador {
         } else {
             flash.addFlashAttribute("error", "Ese aporte ya no existe");
         }
-        return "redirect:/aportes" + (asociadoId != null ? "?asociadoId=" + asociadoId : "");
+        return "redirect:/aportes" + (empleadoId != null ? "?empleadoId=" + empleadoId : "");
     }
 }

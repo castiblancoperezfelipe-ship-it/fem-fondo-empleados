@@ -9,8 +9,8 @@ import java.util.List;
 
 public interface CreditoRepositorio extends JpaRepository<Credito, Long> {
 
-    @Query("SELECT c FROM Credito c JOIN FETCH c.asociado ORDER BY c.fechaSolicitud DESC, c.id DESC")
-    List<Credito> listarConAsociado();
+    @Query("SELECT c FROM Credito c JOIN FETCH c.empleado ORDER BY c.fechaSolicitud DESC, c.id DESC")
+    List<Credito> listarConEmpleado();
 
     long countByEstado(EstadoCredito estado);
 }

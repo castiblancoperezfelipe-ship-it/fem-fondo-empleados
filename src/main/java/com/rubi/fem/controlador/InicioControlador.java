@@ -27,11 +27,11 @@ public class InicioControlador {
         model.addAttribute("activo", "inicio");
         model.addAttribute("totalAhorrado", consultas.totalAhorrado());
         model.addAttribute("carteraVigente", consultas.carteraVigente());
-        model.addAttribute("asociadosActivos", consultas.asociadosActivos());
+        model.addAttribute("empleadosActivos", consultas.empleadosActivos());
         model.addAttribute("pendientes", creditos.countByEstado(EstadoCredito.SOLICITADO));
-        model.addAttribute("ahorroPorTienda", consultas.ahorroPorTienda());
+        model.addAttribute("ahorroPorCargo", consultas.ahorroPorCargo());
         model.addAttribute("carteraPorLinea", consultas.carteraPorLinea());
-        model.addAttribute("ultimosAportes", aportes.listarConAsociado().stream().limit(6).toList());
+        model.addAttribute("ultimosAportes", aportes.listarConEmpleado().stream().limit(6).toList());
         return "inicio";
     }
 }
