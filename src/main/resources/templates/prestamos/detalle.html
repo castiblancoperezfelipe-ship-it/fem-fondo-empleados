@@ -29,9 +29,6 @@
                   onsubmit="return confirm('¿Rechazar este préstamo? No se puede deshacer.')">
                 <button class="btn btn-peligro" type="submit">Rechazar préstamo</button>
             </form>
-            <form class="en-linea" th:action="@{/prestamos/{id}/aprobar(id=${c.id})}" method="post">
-                <button class="btn" type="submit">Aprobar préstamo</button>
-            </form>
         </div>
     </div>
 
@@ -60,8 +57,61 @@
                 <div class="barra-pista"><div class="barra-relleno" th:style="'width:' + ${c.porcentajePagado} + '%'"></div></div>
                 <p class="dato-nota" th:text="${c.cuotasPagadas} + ' de ' + ${c.plazoMeses} + ' cuotas pagadas'">0 de 12</p>
             </div>
-            <p class="dato-nota" th:if="${c.estado.name() == 'SOLICITADO'}">Se activa al aprobar</p>
+            <p class="dato-nota" th:if="${c.estado.name() == 'SOLICITADO'}">Se activa al aprobar (con las dos firmas)</p>
             <p class="dato-nota" th:if="${c.estado.name() == 'RECHAZADO'}">Préstamo rechazado</p>
+        </div>
+    </section>
+
+    <section class="tarjeta mb" aria-labelledby="firmas-titulo">
+        <div class="tarjeta-titulo">
+            <h2 id="firmas-titulo">Firmas del préstamo</h2>
+            <a th:href="@{/prestamos/{id}/documento(id=${c.id})}">Ver documento &rarr;</a>
+        </div>
+        <p class="suave">El préstamo se aprueba solo cuando firman el empleado y después el gerente, cada uno con
+            un código de 6 dígitos que le llega por WhatsApp.</p>
+        <div class="rejilla rejilla-2 mt">
+            <div class="firma-caja" th:with="fx=${firmaEmpleado}, rol='Empleado'">
+                <p class="dato-etiqueta" th:text="${rol}">Rol</p>
+                <th:block th:if="${fx == null}"><p class="apagado">Sin código enviado</p></th:block>
+                <th:block th:if="${fx != null}">
+                    <p><strong th:text="${fx.nombreFirmante}">Nombre</strong></p>
+                    <p th:if="${fx.firmada}">
+                        <span class="etiqueta e-APROBADO">Firmado</span>
+                        <span class="tabular" th:text="${#temporals.format(fx.firmadoEl, 'dd/MM/yyyy HH:mm:ss')}">fecha</span>
+                    </p>
+                    <p th:unless="${fx.firmada}">
+                        <span class="etiqueta" th:classappend="'e-' + ${fx.estado}" th:text="${fx.estado.etiqueta}">Pendiente</span>
+                        <span class="suave" th:text="'Código enviado a ' + ${fx.celularOculto}">celular</span>
+                    </p>
+                    <a th:if="${!fx.firmada and c.estado.name() == 'SOLICITADO'}" class="btn btn-chico"
+                       th:href="@{/firmas/{id}(id=${fx.id})}">Ingresar código</a>
+                </th:block>
+            </div>
+            <div class="firma-caja" th:with="fx=${firmaGerente}, rol='Gerente'">
+                <p class="dato-etiqueta" th:text="${rol}">Rol</p>
+                <th:block th:if="${fx == null}"><p class="apagado">Sin código enviado</p></th:block>
+                <th:block th:if="${fx != null}">
+                    <p><strong th:text="${fx.nombreFirmante}">Nombre</strong></p>
+                    <p th:if="${fx.firmada}">
+                        <span class="etiqueta e-APROBADO">Firmado</span>
+                        <span class="tabular" th:text="${#temporals.format(fx.firmadoEl, 'dd/MM/yyyy HH:mm:ss')}">fecha</span>
+                    </p>
+                    <p th:unless="${fx.firmada}">
+                        <span class="etiqueta" th:classappend="'e-' + ${fx.estado}" th:text="${fx.estado.etiqueta}">Pendiente</span>
+                        <span class="suave" th:text="'Código enviado a ' + ${fx.celularOculto}">celular</span>
+                    </p>
+                    <a th:if="${!fx.firmada and c.estado.name() == 'SOLICITADO'}" class="btn btn-chico"
+                       th:href="@{/firmas/{id}(id=${fx.id})}">Ingresar código</a>
+                </th:block>
+            </div>
+        </div>
+        <div class="acciones mt">
+            <form th:if="${c.estado.name() == 'SOLICITADO' and (firmaEmpleado == null or !firmaEmpleado.firmada)}"
+                  class="en-linea" th:action="@{/prestamos/{id}/firmas(id=${c.id})}" method="post">
+                <button class="btn" type="submit"
+                        th:text="${firmaEmpleado == null} ? 'Generar documento y enviar código al empleado' : 'Enviar un código nuevo al empleado'">Enviar código</button>
+            </form>
+            <a th:if="${firmadoPorAmbos}" class="btn" th:href="@{/prestamos/{id}/pdf(id=${c.id})}">Descargar PDF firmado</a>
         </div>
     </section>
 
