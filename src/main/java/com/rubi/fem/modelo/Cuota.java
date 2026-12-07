@@ -5,15 +5,17 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * ENTIDAD: Cuota mensual de un crédito (tabla de amortización).
- * N cuotas -> 1 crédito (@ManyToOne)
+ * ENTIDAD: una fila del plan de pagos (tabla "plan_pago" del taller, RF-11).
+ * N cuotas -> 1 préstamo (@ManyToOne).
+ * Cada mes: interés = saldo * i; abono = cuota - interés; saldo = saldo - abono.
  */
 @Entity
-@Table(name = "cuotas")
+@Table(name = "plan_pago")
 public class Cuota {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_plan")
     private Long id;
 
     @Column(nullable = false)
@@ -22,16 +24,17 @@ public class Cuota {
     @Column(name = "fecha_vencimiento", nullable = false)
     private LocalDate fechaVencimiento;
 
-    @Column(name = "valor_cuota", nullable = false, precision = 12, scale = 2)
+    @Column(name = "valor", nullable = false, precision = 12, scale = 2)
     private BigDecimal valorCuota;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    /** Abono a capital de esta cuota. */
+    @Column(name = "abono", nullable = false, precision = 12, scale = 2)
     private BigDecimal capital;
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal interes;
 
-    @Column(name = "saldo_despues", nullable = false, precision = 12, scale = 2)
+    @Column(name = "saldo", nullable = false, precision = 12, scale = 2)
     private BigDecimal saldoDespues;
 
     private boolean pagada = false;
@@ -40,8 +43,8 @@ public class Cuota {
     private LocalDate fechaPago;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "credito_id")
-    private Credito credito;
+    @JoinColumn(name = "id_prestamo", nullable = false)
+    private Prestamo prestamo;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -61,6 +64,6 @@ public class Cuota {
     public void setPagada(boolean pagada) { this.pagada = pagada; }
     public LocalDate getFechaPago() { return fechaPago; }
     public void setFechaPago(LocalDate fechaPago) { this.fechaPago = fechaPago; }
-    public Credito getCredito() { return credito; }
-    public void setCredito(Credito credito) { this.credito = credito; }
+    public Prestamo getPrestamo() { return prestamo; }
+    public void setPrestamo(Prestamo prestamo) { this.prestamo = prestamo; }
 }

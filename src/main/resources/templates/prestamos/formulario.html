@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragmentos/base :: head('Solicitar crédito')}"></head>
+<head th:replace="~{fragmentos/base :: head('Solicitar préstamo')}"></head>
 <body>
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
 <div class="contenedor medio">
-    <a th:href="@{/creditos}" class="volver">&larr; Créditos</a>
+    <a th:href="@{/prestamos}" class="volver">&larr; Préstamos</a>
     <div th:replace="~{fragmentos/base :: alertas}"></div>
     <div class="titulo-pagina">
-        <h1>Solicitar crédito</h1>
-        <p class="sub">Solo pueden pedir préstamo los empleados activos y afiliados al fondo. El monto y el plazo no pueden superar los del tipo elegido.</p>
+        <h1>Solicitar préstamo</h1>
+        <p class="sub">Solo para empleados activos y afiliados. El aporte mensual más todas las cuotas no puede pasar del 50% del salario.</p>
     </div>
 
     <div class="rejilla rejilla-3-1">
-        <form class="tarjeta" id="form-credito" th:action="@{/creditos}" method="post">
+        <form class="tarjeta" id="form-prestamo" th:action="@{/prestamos}" method="post">
             <div class="campos">
                 <div class="campo ancho">
                     <label for="empleadoId">Empleado *</label>
@@ -21,17 +21,17 @@
                         <option value="" disabled th:selected="${seleccionado == null}">Selecciona…</option>
                         <option th:each="a : ${empleados}" th:value="${a.id}"
                                 th:text="${a.nombreCompleto} + ' — ' + ${a.cargo.nombre}"
-                                th:attr="data-cupo=${cupos[a.id]}"
+                                th:attr="data-capacidad=${capacidades[a.id].disponible},data-limite=${capacidades[a.id].limite},data-comprometido=${capacidades[a.id].comprometido()}"
                                 th:selected="${a.id == seleccionado}">Nombre</option>
                     </select>
-                    <span class="ayuda" id="cupo-ayuda" aria-live="polite">Elige un empleado para ver su cupo disponible</span>
+                    <span class="ayuda" id="cupo-ayuda" aria-live="polite">Elige un empleado para ver su capacidad de pago</span>
                 </div>
                 <div class="campo ancho">
                     <span class="etiqueta-grupo" id="tipo-titulo">Tipo de préstamo *</span>
                     <div class="opciones" role="radiogroup" aria-labelledby="tipo-titulo">
                         <label class="opcion" th:each="t, it : ${tipos}">
                             <input type="radio" name="tipoId" th:value="${t.id}"
-                                   th:attr="data-tasa=${t.tasa},data-monto-max=${t.montoMax},data-plazo-max=${t.plazoMax}"
+                                   th:attr="data-tasa=${t.tasa},data-monto-max=${t.montoMax},data-plazo-max=${t.plazoMax},data-libranza=${#strings.equalsIgnoreCase(t.nombre, 'Libranza')}"
                                    th:checked="${tipoPrevio != null ? tipoPrevio == t.id : it.first}">
                             <span class="opcion-cuerpo">
                                 <strong th:text="${t.nombre}">Tipo</strong>
@@ -57,9 +57,17 @@
                     <span class="ayuda" id="plazo-ayuda">Elige el tipo de préstamo</span>
                 </div>
             </div>
+            <div class="campo ancho mt">
+                <label class="casilla">
+                    <input type="checkbox" id="descuentaNomina" name="descuentaNomina" value="true"
+                           th:checked="${nominaPrevia == null or nominaPrevia}">
+                    Descontar la cuota por nómina (libranza)
+                </label>
+                <span class="ayuda" id="nomina-ayuda">Los préstamos de tipo Libranza siempre se descuentan por nómina</span>
+            </div>
             <div class="pie-form">
-                <a th:href="@{/creditos}" class="btn btn-secundario">Cancelar</a>
-                <button type="submit" class="btn">Solicitar crédito</button>
+                <a th:href="@{/prestamos}" class="btn btn-secundario">Cancelar</a>
+                <button type="submit" class="btn">Solicitar préstamo</button>
             </div>
         </form>
 
@@ -70,9 +78,11 @@
             <dl class="lista-datos">
                 <dt>Total intereses</dt><dd id="sim-intereses">—</dd>
                 <dt>Total a pagar</dt><dd id="sim-total">—</dd>
-                <dt>Cupo disponible</dt><dd id="sim-cupo">—</dd>
+                <dt>Límite (50% del salario)</dt><dd id="sim-limite">—</dd>
+                <dt>Ya comprometido</dt><dd id="sim-comprometido">—</dd>
+                <dt>Cuota máxima posible</dt><dd id="sim-cupo">—</dd>
             </dl>
-            <p class="aviso" id="sim-aviso" hidden>El monto supera el cupo disponible.</p>
+            <p class="aviso" id="sim-aviso" hidden></p>
             <p class="suave">Cuota fija (sistema francés). Es un cálculo de referencia; la tabla definitiva se genera al solicitar.</p>
         </aside>
     </div>
@@ -81,50 +91,63 @@
 <footer th:replace="~{fragmentos/base :: pie}"></footer>
 <script>
 (function () {
-    const f = document.getElementById('form-credito');
-    const sel = f.empleadoId, monto = f.monto, plazo = f.plazoMeses;
+    const f = document.getElementById('form-prestamo');
+    const sel = f.empleadoId, monto = f.monto, plazo = f.plazoMeses, nomina = f.descuentaNomina;
     const peso = v => '$' + Math.round(v).toLocaleString('es-CO');
     const $ = id => document.getElementById(id);
 
-    function cupo() {
+    function dato(nombre) {
         const o = sel.options[sel.selectedIndex];
-        return o && o.dataset.cupo !== undefined ? Number(o.dataset.cupo) : null;
+        return o && o.dataset[nombre] !== undefined ? Number(o.dataset[nombre]) : null;
     }
     function calcular() {
-        const c = cupo();
-        $('cupo-ayuda').textContent = c === null ? 'Elige un empleado para ver su cupo disponible'
-            : 'Cupo disponible: ' + peso(c);
-        $('sim-cupo').textContent = c === null ? '—' : peso(c);
+        const cap = dato('capacidad');
+        $('cupo-ayuda').textContent = cap === null ? 'Elige un empleado para ver su capacidad de pago'
+            : 'Puede pagar hasta ' + peso(cap) + ' de cuota al mes';
+        $('sim-cupo').textContent = cap === null ? '—' : peso(cap);
+        $('sim-limite').textContent = cap === null ? '—' : peso(dato('limite'));
+        $('sim-comprometido').textContent = cap === null ? '—' : peso(dato('comprometido'));
 
         const tipo = f.querySelector('input[name=tipoId]:checked');
         const P = Number(monto.value), n = parseInt(plazo.value, 10);
         const r = tipo ? Number(tipo.dataset.tasa) / 100 : 0;
         const montoMax = tipo ? Number(tipo.dataset.montoMax) : null;
         const plazoMax = tipo ? parseInt(tipo.dataset.plazoMax, 10) : null;
+        const libranza = tipo && tipo.dataset.libranza === 'true';
         if (tipo) {
             plazo.max = plazoMax;
             $('plazo-ayuda').textContent = 'Entre 1 y ' + plazoMax + ' meses';
             $('monto-ayuda').textContent = 'Máximo ' + peso(montoMax) + ' · múltiplos de $10.000';
         }
-        // RN-04 (en pantalla; el servicio lo vuelve a validar)
+        // RF-12: la libranza siempre se descuenta por nómina
+        if (libranza) nomina.checked = true;
+        nomina.disabled = libranza;
+
+        let cuota = null;
+        if (P > 0 && n >= 1) cuota = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
+
+        // RN-04 y RN-05 en pantalla (el servicio lo vuelve a validar)
         let aviso = '';
         if (montoMax !== null && P > montoMax) aviso = 'El monto supera el máximo de este tipo (' + peso(montoMax) + ').';
-        else if (c !== null && P > c) aviso = 'El monto supera el cupo disponible (' + peso(c) + ').';
+        else if (plazoMax !== null && n > plazoMax) aviso = 'El plazo supera el máximo de este tipo (' + plazoMax + ' meses).';
+        else if (cap !== null && cuota !== null && Math.round(cuota) > cap)
+            aviso = 'La cuota (' + peso(cuota) + ') supera la capacidad de endeudamiento (' + peso(cap) + ').';
         $('sim-aviso').textContent = aviso;
         $('sim-aviso').hidden = aviso === '';
         monto.setCustomValidity(aviso);
 
-        if (!(P > 0) || !(n >= 1)) {
+        if (cuota === null) {
             ['sim-cuota', 'sim-intereses', 'sim-total'].forEach(id => $(id).textContent = '—');
             return;
         }
-        const cuota = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
         $('sim-cuota').textContent = peso(cuota);
         $('sim-intereses').textContent = peso(cuota * n - P);
         $('sim-total').textContent = peso(cuota * n);
     }
     f.addEventListener('input', calcular);
     f.addEventListener('change', calcular);
+    // Un checkbox deshabilitado no se envía: se habilita justo antes de enviar
+    f.addEventListener('submit', () => { nomina.disabled = false; });
     calcular();
 })();
 </script>

@@ -23,7 +23,7 @@ public class TipoPrestamoControlador {
     }
 
     @ModelAttribute("activo")
-    public String menu() { return "creditos"; }   // se resalta "Créditos" en el menú
+    public String menu() { return "prestamos"; }   // se resalta "Préstamos" en el menú
 
     @InitBinder("tipo")
     public void camposPermitidos(WebDataBinder binder) {

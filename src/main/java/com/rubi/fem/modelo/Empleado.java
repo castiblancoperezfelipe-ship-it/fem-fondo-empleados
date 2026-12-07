@@ -71,9 +71,9 @@ public class Empleado {
     @Column(nullable = false)
     private boolean activo = true;
 
-    /* ---------- RELACIONES (1 empleado -> N aportes / N créditos) ----------
+    /* ---------- RELACIONES (1 empleado -> N aportes / N préstamos) ----------
      * Sin cascade ni orphanRemoval: el historial del fondo no se borra (RN-10).
-     * Los aportes y créditos se guardan con su propio repositorio. */
+     * Los aportes y préstamos se guardan con su propio repositorio. */
 
     @OneToMany(mappedBy = "empleado")
     @OrderBy("fecha DESC")
@@ -81,7 +81,7 @@ public class Empleado {
 
     @OneToMany(mappedBy = "empleado")
     @OrderBy("fechaSolicitud DESC")
-    private List<Credito> creditos = new ArrayList<>();
+    private List<Prestamo> prestamos = new ArrayList<>();
 
     /** 1 empleado -> 1 afiliación (null si no se ha afiliado al fondo). */
     @OneToOne(mappedBy = "empleado")
@@ -137,8 +137,8 @@ public class Empleado {
     public void setActivo(boolean activo) { this.activo = activo; }
     public List<Aporte> getAportes() { return aportes; }
     public void setAportes(List<Aporte> aportes) { this.aportes = aportes; }
-    public List<Credito> getCreditos() { return creditos; }
-    public void setCreditos(List<Credito> creditos) { this.creditos = creditos; }
+    public List<Prestamo> getPrestamos() { return prestamos; }
+    public void setPrestamos(List<Prestamo> prestamos) { this.prestamos = prestamos; }
     public Afiliacion getAfiliacion() { return afiliacion; }
     public void setAfiliacion(Afiliacion afiliacion) { this.afiliacion = afiliacion; }
 }

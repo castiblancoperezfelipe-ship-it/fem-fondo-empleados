@@ -37,7 +37,7 @@ public class ManejoErrores {
         return "error-negocio";
     }
 
-    /** Por ejemplo /creditos/abc o ?estado=XYZ */
+    /** Por ejemplo /prestamos/abc o ?estado=XYZ */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public String direccionInvalida(MethodArgumentTypeMismatchException e, Model model) {

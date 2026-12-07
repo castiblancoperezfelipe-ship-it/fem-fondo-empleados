@@ -1,11 +1,11 @@
 package com.rubi.fem.controlador;
 
-import com.rubi.fem.modelo.Credito;
+import com.rubi.fem.modelo.Prestamo;
 import com.rubi.fem.modelo.Empleado;
-import com.rubi.fem.modelo.EstadoCredito;
+import com.rubi.fem.modelo.EstadoPrestamo;
 import com.rubi.fem.repositorio.ConsultasHibernate;
 import com.rubi.fem.servicio.CargoServicio;
-import com.rubi.fem.servicio.CreditoServicio;
+import com.rubi.fem.servicio.PrestamoServicio;
 import com.rubi.fem.servicio.EmpleadoServicio;
 import com.rubi.fem.servicio.ReglaNegocioException;
 import jakarta.validation.Valid;
@@ -30,14 +30,14 @@ public class EmpleadoControlador {
     private final EmpleadoServicio servicio;
     private final CargoServicio cargos;
     private final ConsultasHibernate consultas;
-    private final CreditoServicio creditoServicio;
+    private final PrestamoServicio prestamoServicio;
 
     public EmpleadoControlador(EmpleadoServicio servicio, CargoServicio cargos,
-                               ConsultasHibernate consultas, CreditoServicio creditoServicio) {
+                               ConsultasHibernate consultas, PrestamoServicio prestamoServicio) {
         this.servicio = servicio;
         this.cargos = cargos;
         this.consultas = consultas;
-        this.creditoServicio = creditoServicio;
+        this.prestamoServicio = prestamoServicio;
     }
 
     @ModelAttribute("activo")
@@ -96,15 +96,14 @@ public class EmpleadoControlador {
         model.addAttribute("a", a);
         model.addAttribute("totalAhorrado", consultas.totalAhorradoPor(id));
         // RF-07: préstamos vigentes (aprobados) con su cuota y lo que falta por pagar
-        List<Credito> vigentes = a.getCreditos().stream()
-                .filter(c -> c.getEstado() == EstadoCredito.APROBADO).toList();
+        List<Prestamo> vigentes = a.getPrestamos().stream()
+                .filter(Prestamo::isVigente).toList();
         model.addAttribute("vigentes", vigentes);
-        model.addAttribute("cuotaVigente", vigentes.stream().map(Credito::getValorCuotaFija)
+        model.addAttribute("cuotaVigente", vigentes.stream().map(Prestamo::getValorCuotaFija)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
-        model.addAttribute("deudaVigente", vigentes.stream().map(Credito::getSaldoPendiente)
+        model.addAttribute("deudaVigente", vigentes.stream().map(Prestamo::getSaldoPendiente)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
-        model.addAttribute("cupo", creditoServicio.cupoMaximo(id));
-        model.addAttribute("cupoDisponible", creditoServicio.cupoDisponible(id));
+        model.addAttribute("capacidad", prestamoServicio.capacidad(id));   // RN-05
         return "empleados/detalle";
     }
 
