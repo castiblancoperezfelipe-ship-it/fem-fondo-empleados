@@ -21,7 +21,7 @@ Aplicación web para administrar un fondo de empleados:
 | Base de datos | MySQL 8 (por defecto) o H2 en memoria (para pruebas rápidas) |
 | Vistas | Thymeleaf + CSS propio |
 | PDF | OpenPDF (derivado libre de iText) |
-| WhatsApp | Simulado (log y bandeja en pantalla) o real con CallMeBot |
+| WhatsApp | Simulado (log y bandeja en pantalla) o real con Twilio o CallMeBot |
 
 ## Requisitos
 
@@ -49,6 +49,9 @@ Copiar `secretos.properties.ejemplo` como `secretos.properties`, en la raíz del
 DB_USER=root
 DB_PASSWORD=su_clave
 WHATSAPP_MODO=simulado
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM=whatsapp:+14155238886
 CALLMEBOT_APIKEY=
 ```
 
@@ -75,9 +78,28 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
 
 Por defecto el envío es **simulado**: el mensaje con el código se escribe en el log y en la página **Bandeja de WhatsApp** (`/whatsapp`, enlace en el pie de página). El taller lo permite: lo que se evalúa es el flujo del código.
 
-Para enviar de verdad con CallMeBot (anexo A del taller):
+#### Con Twilio (sandbox de WhatsApp)
 
-1. Desde su WhatsApp, enviar al bot de CallMeBot el mensaje `I allow callmebot to send me messages` y anotar la *apikey* que responde.
+1. Crear una cuenta gratuita en **twilio.com** (trae crédito de prueba).
+2. En la consola ir a **Messaging → Try it out → Send a WhatsApp message**. Ahí aparece el número del sandbox (por ejemplo `+1 415 523 8886`) y un código del tipo `join palabra-palabra`.
+3. Desde su WhatsApp enviar ese `join palabra-palabra` al número del sandbox. Solo los celulares que hagan este paso reciben mensajes.
+4. Copiar el **Account SID** y el **Auth Token** de la página principal de la consola.
+5. En `secretos.properties`:
+
+   ```properties
+   WHATSAPP_MODO=twilio
+   TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   TWILIO_AUTH_TOKEN=su_auth_token
+   TWILIO_FROM=whatsapp:+14155238886
+   ```
+
+6. Poner su número (10 dígitos, sin el 57) como celular de un empleado de prueba y reiniciar la app.
+
+El sandbox solo entrega mensajes libres durante 24 horas después del último mensaje que usted le envió. Si deja de llegar, vuelva a escribirle al número del sandbox. Si el envío falla, la bandeja `/whatsapp` muestra el motivo y el código queda en el log, así que el flujo de firma se puede completar igual.
+
+#### Con CallMeBot
+
+1. Desde su WhatsApp, enviar al bot de CallMeBot el mensaje `I allow callmebot to send me messages` y anotar la *apikey* que responde. Solo envía al celular que pidió la apikey.
 2. Cambiar el celular de un empleado de prueba por el suyo.
 3. En `secretos.properties` poner `WHATSAPP_MODO=callmebot` y `CALLMEBOT_APIKEY=su_apikey`.
 
