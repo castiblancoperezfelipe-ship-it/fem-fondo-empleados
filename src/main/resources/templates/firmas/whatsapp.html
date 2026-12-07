@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Bandeja de WhatsApp')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor caja-firma">
+    <div class="titulo-pagina">
+        <h1>Bandeja de WhatsApp</h1>
+        <p class="sub">Mensajes enviados con los códigos de firma · modo <strong th:text="${modo}">simulado</strong></p>
+    </div>
+    <p class="suave mb" th:if="${simulado}">En modo simulado no sale ningún mensaje real: el texto se guarda aquí y en el
+        log. Para enviar de verdad, configura WHATSAPP_MODO=callmebot y CALLMEBOT_APIKEY (ver el README).</p>
+    <p class="suave mb" th:unless="${simulado}">Los mensajes se envían de verdad; por seguridad aquí no se muestran los códigos.</p>
+
+    <section class="tarjeta">
+        <div th:each="m : ${mensajes}" class="mb">
+            <p class="suave">
+                Para <span class="tabular" th:text="${m.celular}">310</span> ·
+                <span class="tabular" th:text="${#temporals.format(m.fechaHora, 'dd/MM/yyyy HH:mm:ss')}">fecha</span>
+                <span th:unless="${m.enviado}" class="etiqueta e-vencida">No enviado</span>
+            </p>
+            <p class="burbuja" th:text="${m.texto}">Mensaje</p>
+        </div>
+        <p th:if="${#lists.isEmpty(mensajes)}" class="vacio">Todavía no se ha enviado ningún mensaje.</p>
+    </section>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

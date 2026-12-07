@@ -6,12 +6,14 @@ import com.rubi.fem.repositorio.CuotaRepositorio;
 import com.rubi.fem.repositorio.EmpleadoRepositorio;
 import com.rubi.fem.repositorio.PrestamoRepositorio;
 import com.rubi.fem.repositorio.TipoPrestamoRepositorio;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Reglas del negocio de préstamos (RF-09 a RF-12, RN-02 a RN-05).
@@ -32,15 +34,20 @@ public class PrestamoServicio {
     private final CuotaRepositorio cuotas;
     private final ConsultasHibernate consultas;
     private final TipoPrestamoRepositorio tipos;
+    private final FirmaServicio firmaServicio;
+    private final String cargoGerente;
 
     public PrestamoServicio(PrestamoRepositorio prestamos, EmpleadoRepositorio empleados,
                             CuotaRepositorio cuotas, ConsultasHibernate consultas,
-                            TipoPrestamoRepositorio tipos) {
+                            TipoPrestamoRepositorio tipos, FirmaServicio firmaServicio,
+                            @Value("${fem.firma.cargo-gerente:Gerente del fondo}") String cargoGerente) {
         this.prestamos = prestamos;
         this.empleados = empleados;
         this.cuotas = cuotas;
         this.consultas = consultas;
         this.tipos = tipos;
+        this.firmaServicio = firmaServicio;
+        this.cargoGerente = cargoGerente;
     }
 
     /* ======================= RN-05: capacidad de endeudamiento ======================= */
@@ -174,21 +181,87 @@ public class PrestamoServicio {
 
     /* ======================= Cambios de estado ======================= */
 
+    /* ======================= RN-08: doble firma ======================= */
+
+    public static String descripcion(Long prestamoId) {
+        return "el prestamo #" + prestamoId;
+    }
+
     /**
-     * Aprueba un préstamo solicitado. Antes de aprobar se vuelve a validar RN-02 y
-     * la capacidad de endeudamiento (RF-10), por si cambió el salario o el aporte.
-     * (En la sesión 4 la aprobación solo ocurrirá con las dos firmas: RN-08.)
+     * RF-17 y RF-18: con el documento del préstamo generado, envía el código al empleado.
+     * Un préstamo NO se aprueba con un botón: se aprueba solo cuando firman el empleado y
+     * después el gerente (RN-08). La aprobación la hace FlujoFirmaServicio.
      */
     @Transactional
-    public Prestamo aprobar(Long prestamoId) {
+    public Firma iniciarFirmas(Long prestamoId) {
+        Prestamo p = validarFirmaEmpleado(prestamoId);
+        gerentePara(p);           // si no hay gerente que firme, se avisa desde ya
+        return firmaServicio.generar(Firma.TipoDocumento.PRESTAMO, p.getId(), Firma.Firmante.EMPLEADO,
+                p.getEmpleado().getNombreCompleto(), p.getEmpleado().getCelular(), descripcion(p.getId()));
+    }
+
+    /*
+     * Las validaciones de abajo NO son @Transactional a propósito: se ejecutan dentro de la
+     * transacción de FlujoFirmaServicio ANTES de revisar el código. Si una falla, no se
+     * gasta el código ni se marca la transacción para deshacer.
+     */
+
+    /** Antes de que firme el empleado: el préstamo sigue solicitado y todavía cumple RN-02 y RN-05. */
+    public Prestamo validarFirmaEmpleado(Long prestamoId) {
         Prestamo p = buscar(prestamoId);
-        if (p.getEstado() != EstadoPrestamo.SOLICITADO)
-            throw new ReglaNegocioException("Solo se pueden aprobar préstamos en estado Solicitado");
+        validarSolicitado(p);
+        if (firmaServicio.firmo(Firma.TipoDocumento.PRESTAMO, p.getId(), Firma.Firmante.EMPLEADO))
+            throw new ReglaNegocioException("El empleado ya firmó este préstamo; falta la firma del gerente");
         validarActivoYAfiliado(p.getEmpleado());
         validarCapacidad(p.getEmpleado(), p.getCuotaMensual(), p.getId());
+        return p;
+    }
+
+    /** Antes de que firme el gerente: el empleado ya firmó y se vuelven a validar RN-02 y RN-05 (RF-10). */
+    public Prestamo validarFirmaGerente(Long prestamoId) {
+        Prestamo p = buscar(prestamoId);
+        validarSolicitado(p);
+        if (!firmaServicio.firmo(Firma.TipoDocumento.PRESTAMO, p.getId(), Firma.Firmante.EMPLEADO))
+            throw new ReglaNegocioException("Primero debe firmar el empleado");
+        validarActivoYAfiliado(p.getEmpleado());
+        validarCapacidad(p.getEmpleado(), p.getCuotaMensual(), p.getId());
+        return p;
+    }
+
+    /** RF-19: después de la firma del empleado se envía el código al gerente. */
+    public Firma enviarCodigoGerente(Prestamo p) {
+        Empleado g = gerentePara(p);
+        return firmaServicio.generar(Firma.TipoDocumento.PRESTAMO, p.getId(), Firma.Firmante.GERENTE,
+                g.getNombreCompleto(), g.getCelular(), descripcion(p.getId()));
+    }
+
+    /** RN-08: solo se llama cuando ya están las dos firmas. */
+    public void aprobarConFirmas(Prestamo p) {
         p.setEstado(EstadoPrestamo.APROBADO);
         // No hace falta llamar a save(): Hibernate detecta el cambio (dirty checking)
-        return p;
+    }
+
+    /** El gerente es el empleado activo con el cargo configurado en fem.firma.cargo-gerente. */
+    public Empleado gerentePara(Prestamo p) {
+        List<Empleado> candidatos = empleados.activosConCargo(cargoGerente);
+        return candidatos.stream()
+                .filter(g -> !g.getId().equals(p.getEmpleado().getId()))   // nadie aprueba su propio préstamo
+                .findFirst()
+                .orElseThrow(() -> new ReglaNegocioException(candidatos.isEmpty()
+                        ? "No hay un empleado activo con el cargo \"" + cargoGerente + "\" para firmar como gerente"
+                        : "El gerente no puede aprobar su propio préstamo y no hay otro empleado con el cargo \""
+                          + cargoGerente + "\""));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Firma> firmas(Long prestamoId) {
+        return firmaServicio.deDocumento(Firma.TipoDocumento.PRESTAMO, prestamoId);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean firmadoPorAmbos(Long prestamoId) {
+        return firmaServicio.firmo(Firma.TipoDocumento.PRESTAMO, prestamoId, Firma.Firmante.EMPLEADO)
+                && firmaServicio.firmo(Firma.TipoDocumento.PRESTAMO, prestamoId, Firma.Firmante.GERENTE);
     }
 
     @Transactional
@@ -197,6 +270,7 @@ public class PrestamoServicio {
         if (p.getEstado() != EstadoPrestamo.SOLICITADO)
             throw new ReglaNegocioException("Solo se pueden rechazar préstamos en estado Solicitado");
         p.setEstado(EstadoPrestamo.RECHAZADO);
+        firmaServicio.vencerPendientes(Firma.TipoDocumento.PRESTAMO, p.getId());   // los códigos enviados ya no sirven
         return p;
     }
 
@@ -239,7 +313,13 @@ public class PrestamoServicio {
 
     /* ======================= utilidades ======================= */
 
-    private Prestamo buscar(Long id) {
+    private static void validarSolicitado(Prestamo p) {
+        if (p.getEstado() != EstadoPrestamo.SOLICITADO)
+            throw new ReglaNegocioException("El préstamo está " + p.getEstado().getEtiqueta().toLowerCase()
+                    + "; solo se firman préstamos solicitados");
+    }
+
+    public Prestamo buscar(Long id) {
         return prestamos.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("El préstamo #" + id + " no existe"));
     }

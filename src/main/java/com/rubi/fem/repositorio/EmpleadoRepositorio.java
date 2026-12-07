@@ -32,4 +32,8 @@ public interface EmpleadoRepositorio extends JpaRepository<Empleado, Long> {
 
     @Query("SELECT e FROM Empleado e JOIN FETCH e.cargo ORDER BY e.apellidos")
     List<Empleado> findAllByOrderByApellidosAsc();
+
+    /** Empleados activos con un cargo dado (para encontrar al gerente que firma los préstamos). */
+    @Query("SELECT e FROM Empleado e JOIN FETCH e.cargo c WHERE e.activo = true AND lower(c.nombre) = lower(:cargo) ORDER BY e.id")
+    List<Empleado> activosConCargo(@Param("cargo") String cargo);
 }

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Documento del préstamo #' + ${c.id})}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor">
+    <a th:href="@{/prestamos/{id}(id=${c.id})}" class="volver">&larr; Préstamo #<span th:text="${c.id}">1</span></a>
+    <div class="acciones mb">
+        <button class="btn btn-secundario" type="button" onclick="window.print()">Imprimir</button>
+        <a th:if="${firmadoPorAmbos}" class="btn" th:href="@{/prestamos/{id}/pdf(id=${c.id})}">Descargar PDF firmado</a>
+    </div>
+
+    <article class="documento">
+        <h1>Pagaré y plan de pagos · Préstamo #<span th:text="${c.id}">1</span></h1>
+        <p class="suave">FEM · Fondo de Empleados</p>
+
+        <p class="mt">
+            Yo, <strong th:text="${c.empleado.nombreCompleto}">Nombre</strong>, identificado(a) con C.C.
+            <span class="tabular" th:text="${c.empleado.documento}">123</span>, cargo
+            <span th:text="${c.empleado.cargo.nombre}">cargo</span>, me obligo a pagar al Fondo de Empleados FEM la suma de
+            <strong th:text="'$' + ${#numbers.formatDecimal(c.monto, 1, 'POINT', 0, 'COMMA')}">$0</strong>
+            por un préstamo <span th:text="${c.tipo.nombre}">tipo</span>, en
+            <span th:text="${c.plazoMeses}">12</span> cuotas mensuales fijas de
+            <strong th:text="'$' + ${#numbers.formatDecimal(c.cuotaMensual, 1, 'POINT', 0, 'COMMA')}">$0</strong>,
+            con una tasa de interés del <span th:text="${#numbers.formatDecimal(c.tasaMensual, 1, 'POINT', 2, 'COMMA')}">1,8</span>% mensual,
+            según el plan de pagos siguiente.
+            <span th:if="${c.descuentaNomina}">Autorizo que las cuotas se descuenten de mi nómina.</span>
+        </p>
+
+        <div class="tabla-caja mt">
+            <table>
+                <thead><tr><th scope="col">#</th><th scope="col">Vence</th><th scope="col" class="num">Cuota</th>
+                    <th scope="col" class="num">Abono a capital</th><th scope="col" class="num">Interés</th><th scope="col" class="num">Saldo</th></tr></thead>
+                <tbody>
+                <tr th:each="q : ${c.cuotas}">
+                    <td th:text="${q.numero}">1</td>
+                    <td class="tabular" th:text="${#temporals.format(q.fechaVencimiento, 'dd/MM/yyyy')}">fecha</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(q.valorCuota, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(q.capital, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(q.interes, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(q.saldoDespues, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="mt">Firmas</h2>
+        <div class="rejilla rejilla-2">
+            <div class="firma-caja" th:with="fx=${firmaEmpleado}">
+                <p class="dato-etiqueta">Empleado (deudor)</p>
+                <p><strong th:text="${c.empleado.nombreCompleto}">Nombre</strong></p>
+                <p th:if="${fx != null and fx.firmada}">Firmado con código el
+                    <span class="tabular" th:text="${#temporals.format(fx.firmadoEl, 'dd/MM/yyyy HH:mm:ss')}">fecha</span></p>
+                <p th:unless="${fx != null and fx.firmada}" class="apagado">Pendiente de firma</p>
+            </div>
+            <div class="firma-caja" th:with="fx=${firmaGerente}">
+                <p class="dato-etiqueta">Gerente del fondo</p>
+                <p><strong th:text="${fx != null} ? ${fx.nombreFirmante} : '—'">Nombre</strong></p>
+                <p th:if="${fx != null and fx.firmada}">Firmado con código el
+                    <span class="tabular" th:text="${#temporals.format(fx.firmadoEl, 'dd/MM/yyyy HH:mm:ss')}">fecha</span></p>
+                <p th:unless="${fx != null and fx.firmada}" class="apagado">Pendiente de firma</p>
+            </div>
+        </div>
+    </article>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

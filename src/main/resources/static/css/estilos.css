@@ -718,3 +718,20 @@ input:focus-visible, select:focus-visible { outline: none; }
 /* Casilla (checkbox) con su texto al lado */
 .casilla { display: flex; align-items: center; gap: var(--e-3); text-transform: none; letter-spacing: 0; cursor: pointer; }
 .casilla input { width: 18px; height: 18px; accent-color: var(--lila-texto); }
+
+/* ---- Sesión 4: firmas con código OTP ---- */
+.firma-caja { border: 1px solid var(--linea); border-radius: var(--radio); padding: var(--e-4); }
+.firma-caja p { margin: 0 0 var(--e-2); }
+.e-PENDIENTE, .e-PENDIENTE_FIRMA { background: var(--ambar-fondo); color: var(--ambar-texto); }
+.e-FIRMADO, .e-APLICADA { background: var(--salvia-fondo); color: var(--salvia-texto); }
+.e-VENCIDO, .e-CANCELADA { background: var(--gris-fondo); color: var(--gris-texto); }
+.cambios { white-space: pre-line; font-size: 13px; }
+.codigo-otp { font-size: 28px; letter-spacing: 0.4em; text-align: center; font-variant-numeric: tabular-nums; max-width: 260px; }
+.caja-firma { max-width: 560px; }
+.burbuja { background: #E7F6E7; border-radius: 10px; padding: var(--e-3) var(--e-4); margin: 0 0 var(--e-2); }
+.documento { background: var(--blanco); border: 1px solid var(--linea); padding: var(--e-6); }
+.documento h1 { font-size: 22px; }
+@media print {
+    .barra, .pie, .acciones, .volver, .no-imprimir { display: none !important; }
+    .documento { border: 0; padding: 0; }
+}

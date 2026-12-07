@@ -6,10 +6,16 @@ import com.rubi.fem.modelo.EstadoPrestamo;
 import com.rubi.fem.repositorio.EmpleadoRepositorio;
 import com.rubi.fem.repositorio.PrestamoRepositorio;
 import com.rubi.fem.modelo.Afiliacion;
+import com.rubi.fem.modelo.Firma;
 import com.rubi.fem.servicio.AfiliacionServicio;
+import com.rubi.fem.servicio.PdfPrestamoServicio;
 import com.rubi.fem.servicio.PrestamoServicio;
 import com.rubi.fem.servicio.TipoPrestamoServicio;
 import com.rubi.fem.servicio.ReglaNegocioException;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -29,10 +35,12 @@ public class PrestamoControlador {
     private final PrestamoServicio servicio;
     private final AfiliacionServicio afiliaciones;
     private final TipoPrestamoServicio tipos;
+    private final PdfPrestamoServicio pdf;
 
     public PrestamoControlador(PrestamoRepositorio prestamos, EmpleadoRepositorio empleados,
                               PrestamoServicio servicio, AfiliacionServicio afiliaciones,
-                              TipoPrestamoServicio tipos) {
+                              TipoPrestamoServicio tipos, PdfPrestamoServicio pdf) {
+        this.pdf = pdf;
         this.prestamos = prestamos;
         this.empleados = empleados;
         this.servicio = servicio;
@@ -83,7 +91,7 @@ public class PrestamoControlador {
                             RedirectAttributes flash) {
         try {
             Prestamo c = servicio.solicitar(empleadoId, monto, plazoMeses, tipoId, descuentaNomina);
-            flash.addFlashAttribute("ok", "Préstamo #" + c.getId() + " solicitado. Queda pendiente de aprobación.");
+            flash.addFlashAttribute("ok", "Préstamo #" + c.getId() + " solicitado. Para aprobarlo deben firmar el empleado y el gerente.");
             return "redirect:/prestamos/" + c.getId();
         } catch (ReglaNegocioException e) {
             flash.addFlashAttribute("error", e.getMessage());
@@ -98,15 +106,61 @@ public class PrestamoControlador {
 
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Model model) {
-        model.addAttribute("c", prestamos.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("El préstamo #" + id + " no existe")));
-        model.addAttribute("hoy", java.time.LocalDate.now());
-        return "prestamos/detalle";
+        return conDocumento(id, model, "prestamos/detalle");
     }
 
-    @PostMapping("/{id}/aprobar")
-    public String aprobar(@PathVariable Long id, RedirectAttributes flash) {
-        return accion(id, flash, () -> servicio.aprobar(id), "Préstamo aprobado. Ya se pueden pagar sus cuotas.");
+    /** RF-17: documento del préstamo (pagaré con el plan de pagos) que se firma con los códigos. */
+    @GetMapping("/{id}/documento")
+    public String documento(@PathVariable Long id, Model model) {
+        return conDocumento(id, model, "prestamos/documento");
+    }
+
+    private String conDocumento(Long id, Model model, String vista) {
+        Prestamo c = servicio.buscar(id);
+        List<Firma> firmas = servicio.firmas(id);
+        model.addAttribute("c", c);
+        model.addAttribute("hoy", java.time.LocalDate.now());
+        model.addAttribute("firmas", firmas);
+        model.addAttribute("firmaEmpleado", ultimaFirma(firmas, Firma.Firmante.EMPLEADO));
+        model.addAttribute("firmaGerente", ultimaFirma(firmas, Firma.Firmante.GERENTE));
+        model.addAttribute("firmadoPorAmbos", servicio.firmadoPorAmbos(id));
+        return vista;
+    }
+
+    /** La firma que cuenta de cada firmante: la firmada, o si no, la más reciente. */
+    private static Firma ultimaFirma(List<Firma> firmas, Firma.Firmante quien) {
+        Firma ultima = null;
+        for (Firma f : firmas) {
+            if (f.getFirmante() != quien) continue;
+            if (f.isFirmada()) return f;
+            ultima = f;
+        }
+        return ultima;
+    }
+
+    /** RF-18: genera el documento y envía el código al empleado. */
+    @PostMapping("/{id}/firmas")
+    public String iniciarFirmas(@PathVariable Long id, RedirectAttributes flash) {
+        try {
+            Firma f = servicio.iniciarFirmas(id);
+            flash.addFlashAttribute("ok", "Se envió un código de 6 dígitos por WhatsApp a " + f.getNombreFirmante()
+                    + " (celular " + f.getCelularOculto() + ").");
+            return "redirect:/firmas/" + f.getId();
+        } catch (ReglaNegocioException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+            return "redirect:/prestamos/" + id;
+        }
+    }
+
+    /** RF-24: PDF del préstamo con las dos firmas (nombre, fecha y hora, código). */
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> descargarPdf(@PathVariable Long id) {
+        byte[] bytes = pdf.generar(id);     // si faltan firmas lanza ReglaNegocioException (página de error)
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename("prestamo-" + id + "-firmado.pdf").build().toString())
+                .body(bytes);
     }
 
     @PostMapping("/{id}/rechazar")

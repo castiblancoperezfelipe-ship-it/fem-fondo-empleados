@@ -4,6 +4,7 @@ import com.rubi.fem.modelo.*;
 import com.rubi.fem.repositorio.AfiliacionRepositorio;
 import com.rubi.fem.repositorio.AporteRepositorio;
 import com.rubi.fem.repositorio.CargoRepositorio;
+import com.rubi.fem.repositorio.FirmaRepositorio;
 import com.rubi.fem.repositorio.PrestamoRepositorio;
 import com.rubi.fem.repositorio.EmpleadoRepositorio;
 import com.rubi.fem.repositorio.TipoPrestamoRepositorio;
@@ -14,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,10 +35,13 @@ public class DatosIniciales implements CommandLineRunner {
     private final PrestamoRepositorio prestamos;
     private final TipoPrestamoRepositorio tipos;
     private final AfiliacionRepositorio afiliaciones;
+    private final FirmaRepositorio firmas;
 
     public DatosIniciales(CargoRepositorio cargos, EmpleadoRepositorio empleados,
                           AporteRepositorio aportes, PrestamoRepositorio prestamos,
-                          TipoPrestamoRepositorio tipos, AfiliacionRepositorio afiliaciones) {
+                          TipoPrestamoRepositorio tipos, AfiliacionRepositorio afiliaciones,
+                          FirmaRepositorio firmas) {
+        this.firmas = firmas;
         this.cargos = cargos;
         this.empleados = empleados;
         this.aportes = aportes;
@@ -102,14 +108,30 @@ public class DatosIniciales implements CommandLineRunner {
         aportes.saveAll(movimientos);
 
         // Un préstamo en cada estado: en pago, aprobado (sin cuotas pagadas) y solicitado
-        prestamos.save(prestamo(lista.get(0), "1000000", 12, libre,
-                EstadoPrestamo.EN_PAGO, hoy.minusMonths(3), 2));
-        prestamos.save(prestamo(lista.get(1), "600000", 6, libranza,
-                EstadoPrestamo.EN_PAGO, hoy.minusMonths(2), 1));
-        prestamos.save(prestamo(lista.get(4), "8000000", 48, vehiculo,
-                EstadoPrestamo.APROBADO, hoy.minusDays(10), 0));
-        prestamos.save(prestamo(lista.get(3), "2500000", 24, educativo,
+        // Los aprobados ya traen sus dos firmas (RN-08): la del empleado y la de la gerente (Daniela).
+        // El solicitado es de Mariana: queda listo para probar la doble firma con código.
+        Empleado gerenteFondo = lista.get(3);
+        for (Prestamo p : List.of(
+                prestamo(lista.get(0), "1000000", 12, libre, EstadoPrestamo.EN_PAGO, hoy.minusMonths(3), 2),
+                prestamo(lista.get(1), "600000", 6, libranza, EstadoPrestamo.EN_PAGO, hoy.minusMonths(2), 1),
+                prestamo(lista.get(4), "8000000", 48, vehiculo, EstadoPrestamo.APROBADO, hoy.minusDays(10), 0))) {
+            prestamos.save(p);
+            LocalDateTime firmado = p.getFechaSolicitud().atTime(9, 30);
+            firmas.save(firmaHecha(p, Firma.Firmante.EMPLEADO, p.getEmpleado(), firmado));
+            firmas.save(firmaHecha(p, Firma.Firmante.GERENTE, gerenteFondo, firmado.plusHours(2)));
+        }
+        prestamos.save(prestamo(lista.get(5), "2500000", 24, educativo,
                 EstadoPrestamo.SOLICITADO, hoy, 0));
+    }
+
+    private static final SecureRandom ALEATORIO = new SecureRandom();
+
+    private static Firma firmaHecha(Prestamo p, Firma.Firmante quien, Empleado e, LocalDateTime cuando) {
+        Firma f = new Firma(Firma.TipoDocumento.PRESTAMO, p.getId(), quien, e.getNombreCompleto(), e.getCelular(),
+                String.format("%06d", ALEATORIO.nextInt(1_000_000)), cuando.minusMinutes(3));
+        f.setEstado(Firma.Estado.FIRMADO);
+        f.setFirmadoEl(cuando);
+        return f;
     }
 
     private Prestamo prestamo(Empleado e, String monto, int plazo, TipoPrestamo tipo,
