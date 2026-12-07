@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ENTIDAD: Crédito que el fondo presta al asociado.
- * N créditos -> 1 asociado  (@ManyToOne)
+ * ENTIDAD: Crédito que el fondo presta al empleado.
+ * N créditos -> 1 empleado  (@ManyToOne)
  * 1 crédito  -> N cuotas    (@OneToMany con cascade: al guardar el crédito se guardan sus cuotas)
  */
 @Entity
@@ -41,8 +41,8 @@ public class Credito {
     private LocalDate fechaSolicitud = LocalDate.now();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "asociado_id")
-    private Asociado asociado;
+    @JoinColumn(name = "id_empleado")
+    private Empleado empleado;
 
     @OneToMany(mappedBy = "credito", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("numero ASC")
@@ -72,7 +72,7 @@ public class Credito {
         return cuotas.isEmpty() ? BigDecimal.ZERO : cuotas.get(0).getValorCuota();
     }
 
-    /** Total de intereses que paga el asociado en todo el crédito. */
+    /** Total de intereses que paga el empleado en todo el crédito. */
     public BigDecimal getTotalIntereses() {
         return cuotas.stream().map(Cuota::getInteres).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -96,8 +96,8 @@ public class Credito {
     public void setEstado(EstadoCredito estado) { this.estado = estado; }
     public LocalDate getFechaSolicitud() { return fechaSolicitud; }
     public void setFechaSolicitud(LocalDate fechaSolicitud) { this.fechaSolicitud = fechaSolicitud; }
-    public Asociado getAsociado() { return asociado; }
-    public void setAsociado(Asociado asociado) { this.asociado = asociado; }
+    public Empleado getEmpleado() { return empleado; }
+    public void setEmpleado(Empleado empleado) { this.empleado = empleado; }
     public List<Cuota> getCuotas() { return cuotas; }
     public void setCuotas(List<Cuota> cuotas) { this.cuotas = cuotas; }
 }

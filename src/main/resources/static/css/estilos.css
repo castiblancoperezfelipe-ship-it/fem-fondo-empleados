@@ -106,6 +106,7 @@ h2 {
 .suave { color: var(--texto-suave); font-size: 13px; }
 .tabular { font-variant-numeric: tabular-nums; }
 .mb { margin-bottom: var(--e-5); }
+.mt { margin-top: var(--e-3); }
 
 /* Etiqueta pequeña en mayúsculas (sobre títulos, KPIs, menú) */
 .micro, .antetitulo, .dato-etiqueta {
@@ -568,7 +569,7 @@ input:focus-visible, select:focus-visible { outline: none; }
 .mini-progreso .barra-pista { flex: 1; height: 4px; }
 
 /* ---------------------------------------------------------------------
-   14. Asociados: cuadrícula de tarjetas tipo producto
+   14. Empleados: cuadrícula de tarjetas tipo producto
    --------------------------------------------------------------------- */
 .productos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-6) var(--e-5); }
 .producto { text-align: center; animation: aparecer 400ms ease-out both; }

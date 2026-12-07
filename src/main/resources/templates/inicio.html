@@ -6,7 +6,7 @@
 <main id="contenido">
     <!-- Hero -->
     <section class="hero" aria-labelledby="hero-titulo">
-        <p class="antetitulo">Fondo de empleados Rubí</p>
+        <p class="antetitulo">Fondo de empleados FEM</p>
         <h1 id="hero-titulo">Ahorra hoy, brilla mañana</h1>
         <p>Tu ahorro mensual crece con el equipo y te abre la puerta a créditos con tasas pensadas para ti.</p>
         <div class="acciones">
@@ -32,10 +32,10 @@
                 <p class="dato-valor" th:text="'$' + ${#numbers.formatDecimal(carteraVigente, 1, 'POINT', 0, 'COMMA')}">$0</p>
                 <p class="dato-nota">Capital que aún se debe</p>
             </div>
-            <a class="tarjeta kpi kpi-enlace" th:href="@{/asociados}">
-                <p class="dato-etiqueta">Asociados activos</p>
-                <p class="dato-valor" th:text="${asociadosActivos}">0</p>
-                <p class="dato-nota">Ver asociados &rarr;</p>
+            <a class="tarjeta kpi kpi-enlace" th:href="@{/empleados}">
+                <p class="dato-etiqueta">Empleados activos</p>
+                <p class="dato-valor" th:text="${empleadosActivos}">0</p>
+                <p class="dato-nota">Ver empleados &rarr;</p>
             </a>
             <a class="tarjeta kpi kpi-enlace" th:classappend="${pendientes > 0} ? 'kpi-alerta'"
                th:href="@{/creditos(estado='SOLICITADO')}">
@@ -51,16 +51,16 @@
         <div class="contenedor">
             <div class="rejilla rejilla-2">
                 <div class="tarjeta">
-                    <h2>Ahorro por tienda</h2>
-                    <p class="vacio" th:if="${#lists.isEmpty(ahorroPorTienda)}">Todavía no hay aportes.</p>
-                    <div th:each="fila : ${ahorroPorTienda}" class="barra-fila">
+                    <h2>Ahorro por cargo</h2>
+                    <p class="vacio" th:if="${#lists.isEmpty(ahorroPorCargo)}">Todavía no hay aportes.</p>
+                    <div th:each="fila : ${ahorroPorCargo}" class="barra-fila">
                         <div class="barra-texto">
-                            <span th:text="${fila[0]}">Tienda</span>
+                            <span th:text="${fila[0]}">Cargo</span>
                             <strong class="num" th:text="'$' + ${#numbers.formatDecimal(fila[1], 1, 'POINT', 0, 'COMMA')}">$0</strong>
                         </div>
                         <div class="barra-pista">
                             <div class="barra-relleno"
-                                 th:style="'width:' + ${ahorroPorTienda[0][1].doubleValue() > 0 ? fila[1].doubleValue() * 100 / ahorroPorTienda[0][1].doubleValue() : 0} + '%'"></div>
+                                 th:style="'width:' + ${ahorroPorCargo[0][1].doubleValue() > 0 ? fila[1].doubleValue() * 100 / ahorroPorCargo[0][1].doubleValue() : 0} + '%'"></div>
                         </div>
                     </div>
                 </div>
@@ -94,10 +94,10 @@
             </div>
             <div class="tabla-caja">
                 <table>
-                    <thead><tr><th scope="col">Asociado</th><th scope="col">Tipo</th><th scope="col">Fecha</th><th scope="col" class="num">Valor</th></tr></thead>
+                    <thead><tr><th scope="col">Empleado</th><th scope="col">Tipo</th><th scope="col">Fecha</th><th scope="col" class="num">Valor</th></tr></thead>
                     <tbody>
                     <tr th:each="ap : ${ultimosAportes}">
-                        <td><a th:href="@{/asociados/{id}(id=${ap.asociado.id})}" th:text="${ap.asociado.nombreCompleto}">Nombre</a></td>
+                        <td><a th:href="@{/empleados/{id}(id=${ap.empleado.id})}" th:text="${ap.empleado.nombreCompleto}">Nombre</a></td>
                         <td th:text="${ap.tipo.etiqueta}">Tipo</td>
                         <td class="tabular" th:text="${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">Fecha</td>
                         <td class="num" th:text="'$' + ${#numbers.formatDecimal(ap.valor, 1, 'POINT', 0, 'COMMA')}">$0</td>

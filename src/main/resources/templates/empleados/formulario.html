@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head(${empleado.id == null} ? 'Nuevo empleado' : 'Editar empleado')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor medio">
+    <a th:href="${empleado.id == null} ? @{/empleados} : @{/empleados/{id}(id=${empleado.id})}" class="volver">&larr; Volver</a>
+    <div class="titulo-pagina">
+        <h1 th:text="${empleado.id == null} ? 'Registrar empleado' : 'Editar empleado'">Registrar empleado</h1>
+        <p class="sub">Los campos con * son obligatorios</p>
+    </div>
+
+    <div class="alerta alerta-error" role="alert" th:if="${#fields.hasErrors('${empleado.*}')}">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v4.5M10 13.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Revisa los campos marcados en rojo.</span>
+    </div>
+
+    <form class="tarjeta" th:action="@{/empleados/guardar}" th:object="${empleado}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+
+        <fieldset class="grupo">
+            <legend>Datos personales</legend>
+            <div class="campos">
+                <div class="campo" th:classappend="${#fields.hasErrors('nombres')} ? 'con-error'">
+                    <label for="nombres">Nombres *</label>
+                    <input id="nombres" th:field="*{nombres}" autocomplete="given-name" maxlength="60" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('apellidos')} ? 'con-error'">
+                    <label for="apellidos">Apellidos *</label>
+                    <input id="apellidos" th:field="*{apellidos}" autocomplete="family-name" maxlength="60" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('documento')} ? 'con-error'">
+                    <label for="documento">Documento *</label>
+                    <input id="documento" th:field="*{documento}" inputmode="numeric" maxlength="15" pattern="[0-9]{5,15}" required>
+                    <span class="ayuda">Cédula, solo números y sin puntos</span>
+                    <span class="error-campo" th:if="${#fields.hasErrors('documento')}" th:errors="*{documento}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('fechaNacimiento')} ? 'con-error'">
+                    <label for="fechaNacimiento">Fecha de nacimiento *</label>
+                    <input id="fechaNacimiento" type="date" th:field="*{fechaNacimiento}" th:max="${#temporals.createToday()}" autocomplete="bday" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('fechaNacimiento')}" th:errors="*{fechaNacimiento}"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="grupo">
+            <legend>Contacto</legend>
+            <div class="campos">
+                <div class="campo" th:classappend="${#fields.hasErrors('celular')} ? 'con-error'">
+                    <label for="celular">Celular (WhatsApp) *</label>
+                    <input id="celular" type="tel" th:field="*{celular}" inputmode="numeric" maxlength="10" pattern="3[0-9]{9}" autocomplete="tel-national" required>
+                    <span class="ayuda">10 dígitos. Aquí le llegarán los códigos para firmar</span>
+                    <span class="error-campo" th:if="${#fields.hasErrors('celular')}" th:errors="*{celular}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('correo')} ? 'con-error'">
+                    <label for="correo">Correo</label>
+                    <input id="correo" type="email" th:field="*{correo}" maxlength="80" autocomplete="email">
+                    <span class="error-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('direccion')} ? 'con-error'">
+                    <label for="direccion">Dirección</label>
+                    <input id="direccion" th:field="*{direccion}" maxlength="120" autocomplete="street-address">
+                    <span class="error-campo" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="grupo">
+            <legend>Datos laborales</legend>
+            <div class="campos">
+                <div class="campo" th:classappend="${#fields.hasErrors('cargo')} ? 'con-error'">
+                    <label for="cargo">Cargo *</label>
+                    <select id="cargo" name="cargo.id" required>
+                        <option value="" th:selected="${empleado.cargo == null}">Selecciona…</option>
+                        <option th:each="c : ${cargos}" th:value="${c.id}" th:text="${c.nombre}"
+                                th:attr="data-salario=${c.salario}"
+                                th:selected="${empleado.cargo != null and empleado.cargo.id == c.id}">Cargo</option>
+                    </select>
+                    <span class="ayuda"><a th:href="@{/cargos}">Administrar cargos</a></span>
+                    <span class="error-campo" th:if="${#fields.hasErrors('cargo')}" th:errors="*{cargo}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('salario')} ? 'con-error'">
+                    <label for="salario">Salario mensual *</label>
+                    <div class="con-prefijo">
+                        <span aria-hidden="true">$</span>
+                        <input id="salario" type="number" min="0" step="1000" inputmode="numeric" th:field="*{salario}" required>
+                    </div>
+                    <span class="ayuda">Al elegir el cargo se propone su salario base; se puede cambiar</span>
+                    <span class="error-campo" th:if="${#fields.hasErrors('salario')}" th:errors="*{salario}"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="pie-form">
+            <a th:href="${empleado.id == null} ? @{/empleados} : @{/empleados/{id}(id=${empleado.id})}" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn" th:text="${empleado.id == null} ? 'Registrar empleado' : 'Guardar cambios'">Guardar</button>
+        </div>
+    </form>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+<script>
+    // Propone el salario base del cargo elegido (solo si el campo está vacío o tenía el salario de otro cargo)
+    (function () {
+        const cargo = document.getElementById('cargo'), salario = document.getElementById('salario');
+        let propuesto = null;
+        cargo.addEventListener('change', function () {
+            const base = cargo.selectedOptions[0] && cargo.selectedOptions[0].dataset.salario;
+            if (!base) return;
+            if (salario.value === '' || salario.value === propuesto) {
+                salario.value = Math.round(Number(base));
+                propuesto = salario.value;
+            }
+        });
+    })();
+</script>
+</body>
+</html>

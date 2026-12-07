@@ -41,16 +41,16 @@ public class ConsultasHibernate {
                 .getSingleResult());
     }
 
-    /** Total ahorrado por un asociado. Usa un parámetro con nombre (:id). */
-    public BigDecimal totalAhorradoPor(Long asociadoId) {
+    /** Total ahorrado por un empleado. Usa un parámetro con nombre (:id). */
+    public BigDecimal totalAhorradoPor(Long empleadoId) {
         return cero(session()
-                .createQuery("SELECT SUM(a.valor) FROM Aporte a WHERE a.asociado.id = :id", BigDecimal.class)
-                .setParameter("id", asociadoId)
+                .createQuery("SELECT SUM(a.valor) FROM Aporte a WHERE a.empleado.id = :id", BigDecimal.class)
+                .setParameter("id", empleadoId)
                 .getSingleResult());
     }
 
     /**
-     * Cartera vigente: capital que los asociados todavía le deben al fondo
+     * Cartera vigente: capital que los empleados todavía le deben al fondo
      * (cuotas sin pagar de créditos aprobados). Navega cuota -> crédito en el HQL.
      */
     public BigDecimal carteraVigente() {
@@ -64,39 +64,39 @@ public class ConsultasHibernate {
     }
 
     /**
-     * Dinero que un asociado ya tiene comprometido con el fondo:
+     * Dinero que un empleado ya tiene comprometido con el fondo:
      * capital pendiente de sus créditos aprobados + monto de los que están por aprobar.
      * Se resta del cupo para que no pueda endeudarse sin límite pidiendo varios créditos.
      */
-    public BigDecimal deudaComprometidaPor(Long asociadoId) {
+    public BigDecimal deudaComprometidaPor(Long empleadoId) {
         BigDecimal pendienteAprobados = session()
                 .createQuery("""
                         SELECT SUM(q.capital) FROM Cuota q
                         WHERE q.pagada = false
                           AND q.credito.estado = :aprobado
-                          AND q.credito.asociado.id = :id
+                          AND q.credito.empleado.id = :id
                         """, BigDecimal.class)
                 .setParameter("aprobado", EstadoCredito.APROBADO)
-                .setParameter("id", asociadoId)
+                .setParameter("id", empleadoId)
                 .getSingleResult();
         BigDecimal solicitados = session()
                 .createQuery("""
                         SELECT SUM(c.monto) FROM Credito c
-                        WHERE c.estado = :solicitado AND c.asociado.id = :id
+                        WHERE c.estado = :solicitado AND c.empleado.id = :id
                         """, BigDecimal.class)
                 .setParameter("solicitado", EstadoCredito.SOLICITADO)
-                .setParameter("id", asociadoId)
+                .setParameter("id", empleadoId)
                 .getSingleResult();
         return cero(pendienteAprobados).add(cero(solicitados));
     }
 
-    /** Ahorro agrupado por tienda (GROUP BY navegando la relación aporte -> asociado). */
-    public List<Object[]> ahorroPorTienda() {
+    /** Ahorro agrupado por cargo (GROUP BY navegando aporte -> empleado -> cargo). */
+    public List<Object[]> ahorroPorCargo() {
         return session()
                 .createQuery("""
-                        SELECT a.asociado.tienda, SUM(a.valor)
+                        SELECT a.empleado.cargo.nombre, SUM(a.valor)
                         FROM Aporte a
-                        GROUP BY a.asociado.tienda
+                        GROUP BY a.empleado.cargo.nombre
                         ORDER BY SUM(a.valor) DESC
                         """, Object[].class)
                 .getResultList();
@@ -116,10 +116,10 @@ public class ConsultasHibernate {
                 .getResultList();
     }
 
-    /** Número de asociados activos. */
-    public Long asociadosActivos() {
+    /** Número de empleados activos. */
+    public Long empleadosActivos() {
         return session()
-                .createQuery("SELECT COUNT(a) FROM Asociado a WHERE a.activo = true", Long.class)
+                .createQuery("SELECT COUNT(a) FROM Empleado a WHERE a.activo = true", Long.class)
                 .getSingleResult();
     }
 }

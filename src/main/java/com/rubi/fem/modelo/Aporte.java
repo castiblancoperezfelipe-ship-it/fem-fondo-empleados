@@ -5,8 +5,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * ENTIDAD: Aporte (ahorro mensual que hace el asociado al fondo).
- * Relación N aportes -> 1 asociado  (@ManyToOne).
+ * ENTIDAD: Aporte (ahorro mensual que hace el empleado al fondo).
+ * Relación N aportes -> 1 empleado  (@ManyToOne).
  */
 @Entity
 @Table(name = "aportes")
@@ -27,13 +27,13 @@ public class Aporte {
     private TipoAporte tipo;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "asociado_id")     // llave foránea en la tabla aportes
-    private Asociado asociado;
+    @JoinColumn(name = "id_empleado")     // llave foránea en la tabla aportes
+    private Empleado empleado;
 
     public Aporte() { }
 
-    public Aporte(Asociado asociado, BigDecimal valor, LocalDate fecha, TipoAporte tipo) {
-        this.asociado = asociado;
+    public Aporte(Empleado empleado, BigDecimal valor, LocalDate fecha, TipoAporte tipo) {
+        this.empleado = empleado;
         this.valor = valor;
         this.fecha = fecha;
         this.tipo = tipo;
@@ -47,6 +47,6 @@ public class Aporte {
     public void setFecha(LocalDate fecha) { this.fecha = fecha; }
     public TipoAporte getTipo() { return tipo; }
     public void setTipo(TipoAporte tipo) { this.tipo = tipo; }
-    public Asociado getAsociado() { return asociado; }
-    public void setAsociado(Asociado asociado) { this.asociado = asociado; }
+    public Empleado getEmpleado() { return empleado; }
+    public void setEmpleado(Empleado empleado) { this.empleado = empleado; }
 }

@@ -8,7 +8,7 @@
     <div th:replace="~{fragmentos/base :: alertas}"></div>
     <div class="titulo-pagina">
         <h1>Aportes</h1>
-        <p class="sub">Ahorro mensual de los asociados</p>
+        <p class="sub">Ahorro mensual de los empleados</p>
     </div>
 
     <div class="rejilla rejilla-3-1">
@@ -23,10 +23,10 @@
             </p>
             <div class="tabla-caja">
                 <table>
-                    <thead><tr><th scope="col" th:if="${filtrado == null}">Asociado</th><th scope="col">Tipo</th><th scope="col">Fecha</th><th scope="col" class="num">Valor</th><th scope="col"><span class="oculto">Acciones</span></th></tr></thead>
+                    <thead><tr><th scope="col" th:if="${filtrado == null}">Empleado</th><th scope="col">Tipo</th><th scope="col">Fecha</th><th scope="col" class="num">Valor</th><th scope="col"><span class="oculto">Acciones</span></th></tr></thead>
                     <tbody>
                     <tr th:each="ap : ${aportes}">
-                        <td th:if="${filtrado == null}"><a th:href="@{/asociados/{id}(id=${ap.asociado.id})}" th:text="${ap.asociado.nombreCompleto}">Nombre</a></td>
+                        <td th:if="${filtrado == null}"><a th:href="@{/empleados/{id}(id=${ap.empleado.id})}" th:text="${ap.empleado.nombreCompleto}">Nombre</a></td>
                         <td><span class="etiqueta" th:classappend="${ap.tipo.name() == 'AHORRO_VOLUNTARIO'} ? 'e-voluntario' : 'e-obligatorio'"
                                   th:text="${ap.tipo.etiqueta}">Tipo</span></td>
                         <td th:text="${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">Fecha</td>
@@ -34,9 +34,9 @@
                         <td class="num">
                             <form class="en-linea" th:action="@{/aportes/{id}/eliminar(id=${ap.id})}" method="post"
                                   onsubmit="return confirm('¿Eliminar este aporte? No se puede deshacer.')">
-                                <input type="hidden" name="asociadoId" th:if="${filtrado != null}" th:value="${filtrado.id}">
+                                <input type="hidden" name="empleadoId" th:if="${filtrado != null}" th:value="${filtrado.id}">
                                 <button class="btn-icono" type="submit" title="Eliminar aporte"
-                                        th:attr="aria-label='Eliminar aporte de ' + ${ap.asociado.nombreCompleto} + ' del ' + ${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">
+                                        th:attr="aria-label='Eliminar aporte de ' + ${ap.empleado.nombreCompleto} + ' del ' + ${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">
                                     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 </button>
                             </form>
@@ -53,13 +53,13 @@
             <form th:action="@{/aportes}" method="post">
                 <input type="hidden" name="volver" value="filtro" th:if="${filtrado != null}">
                 <div class="campo mb">
-                    <label for="asociadoId">Asociado *</label>
-                    <select id="asociadoId" name="asociadoId" required>
+                    <label for="empleadoId">Empleado *</label>
+                    <select id="empleadoId" name="empleadoId" required>
                         <option value="" disabled th:selected="${seleccionado == null}">Selecciona…</option>
-                        <option th:each="a : ${asociados}" th:value="${a.id}" th:text="${a.nombreCompleto}"
+                        <option th:each="a : ${empleados}" th:value="${a.id}" th:text="${a.nombreCompleto}"
                                 th:selected="${a.id == seleccionado}">Nombre</option>
                     </select>
-                    <span class="ayuda">Solo aparecen asociados activos</span>
+                    <span class="ayuda">Solo aparecen empleados activos</span>
                 </div>
                 <div class="campo mb">
                     <label for="tipo">Tipo *</label>

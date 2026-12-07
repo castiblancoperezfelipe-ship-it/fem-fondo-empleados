@@ -9,22 +9,22 @@
     <div th:replace="~{fragmentos/base :: alertas}"></div>
     <div class="titulo-pagina">
         <h1>Solicitar crédito</h1>
-        <p class="sub">El cupo es 3 veces lo ahorrado, menos lo que el asociado ya debe o tiene por aprobar</p>
+        <p class="sub">El cupo es 3 veces lo ahorrado, menos lo que el empleado ya debe o tiene por aprobar</p>
     </div>
 
     <div class="rejilla rejilla-3-1">
         <form class="tarjeta" id="form-credito" th:action="@{/creditos}" method="post">
             <div class="campos">
                 <div class="campo ancho">
-                    <label for="asociadoId">Asociado *</label>
-                    <select id="asociadoId" name="asociadoId" required>
+                    <label for="empleadoId">Empleado *</label>
+                    <select id="empleadoId" name="empleadoId" required>
                         <option value="" disabled th:selected="${seleccionado == null}">Selecciona…</option>
-                        <option th:each="a : ${asociados}" th:value="${a.id}"
-                                th:text="${a.nombreCompleto} + ' — ' + ${a.tienda}"
+                        <option th:each="a : ${empleados}" th:value="${a.id}"
+                                th:text="${a.nombreCompleto} + ' — ' + ${a.cargo.nombre}"
                                 th:attr="data-cupo=${cupos[a.id]}"
                                 th:selected="${a.id == seleccionado}">Nombre</option>
                     </select>
-                    <span class="ayuda" id="cupo-ayuda" aria-live="polite">Elige un asociado para ver su cupo disponible</span>
+                    <span class="ayuda" id="cupo-ayuda" aria-live="polite">Elige un empleado para ver su cupo disponible</span>
                 </div>
                 <div class="campo ancho">
                     <span class="etiqueta-grupo" id="linea-titulo">Línea de crédito *</span>
@@ -81,7 +81,7 @@
 <script>
 (function () {
     const f = document.getElementById('form-credito');
-    const sel = f.asociadoId, monto = f.monto, plazo = f.plazoMeses;
+    const sel = f.empleadoId, monto = f.monto, plazo = f.plazoMeses;
     const peso = v => '$' + Math.round(v).toLocaleString('es-CO');
     const $ = id => document.getElementById(id);
 
@@ -91,7 +91,7 @@
     }
     function calcular() {
         const c = cupo();
-        $('cupo-ayuda').textContent = c === null ? 'Elige un asociado para ver su cupo disponible'
+        $('cupo-ayuda').textContent = c === null ? 'Elige un empleado para ver su cupo disponible'
             : 'Cupo disponible: ' + peso(c);
         $('sim-cupo').textContent = c === null ? '—' : peso(c);
 

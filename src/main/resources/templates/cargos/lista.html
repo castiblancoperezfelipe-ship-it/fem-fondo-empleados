@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Cargos')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor">
+    <a th:href="@{/empleados}" class="volver">&larr; Empleados</a>
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="titulo-pagina">
+        <h1>Cargos</h1>
+        <p class="sub">Cada empleado tiene un cargo; su salario base se propone al registrarlo</p>
+    </div>
+
+    <div class="rejilla rejilla-3-1">
+        <section class="tarjeta">
+            <div class="tabla-caja">
+                <table>
+                    <thead><tr><th scope="col">Cargo</th><th scope="col" class="num">Salario base</th><th scope="col" class="num">Empleados</th><th scope="col"><span class="oculto">Acciones</span></th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${cargos}">
+                        <td th:text="${c.nombre}">Cargo</td>
+                        <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.salario, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                        <td class="num" th:text="${conteo[c.id]}">0</td>
+                        <td class="num"><a th:href="@{/cargos(editar=${c.id})}" th:attr="aria-label='Editar cargo ' + ${c.nombre}">Editar</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(cargos)}"><td colspan="4" class="vacio">Todavía no hay cargos. Crea el primero con el formulario.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="tarjeta pegajosa">
+            <h2 th:text="${cargo.id == null} ? 'Nuevo cargo' : 'Editar cargo'">Nuevo cargo</h2>
+            <form th:action="@{/cargos}" th:object="${cargo}" method="post" novalidate>
+                <input type="hidden" th:field="*{id}">
+                <div class="campo mb" th:classappend="${#fields.hasErrors('nombre')} ? 'con-error'">
+                    <label for="nombre">Nombre *</label>
+                    <input id="nombre" th:field="*{nombre}" maxlength="50" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </div>
+                <div class="campo mb" th:classappend="${#fields.hasErrors('salario')} ? 'con-error'">
+                    <label for="salario">Salario base *</label>
+                    <div class="con-prefijo">
+                        <span aria-hidden="true">$</span>
+                        <input id="salario" type="number" min="0" step="1000" inputmode="numeric" th:field="*{salario}" required>
+                    </div>
+                    <span class="error-campo" th:if="${#fields.hasErrors('salario')}" th:errors="*{salario}"></span>
+                </div>
+                <button class="btn btn-bloque" type="submit" th:text="${cargo.id == null} ? 'Crear cargo' : 'Guardar cambios'">Crear cargo</button>
+                <a th:if="${cargo.id != null}" th:href="@{/cargos}" class="btn btn-secundario btn-bloque mt">Cancelar</a>
+            </form>
+        </section>
+    </div>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

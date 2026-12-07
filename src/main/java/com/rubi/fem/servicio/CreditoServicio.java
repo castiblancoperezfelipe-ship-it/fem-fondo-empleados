@@ -1,7 +1,7 @@
 package com.rubi.fem.servicio;
 
 import com.rubi.fem.modelo.*;
-import com.rubi.fem.repositorio.AsociadoRepositorio;
+import com.rubi.fem.repositorio.EmpleadoRepositorio;
 import com.rubi.fem.repositorio.ConsultasHibernate;
 import com.rubi.fem.repositorio.CreditoRepositorio;
 import com.rubi.fem.repositorio.CuotaRepositorio;
@@ -20,20 +20,20 @@ import java.time.LocalDate;
 @Service
 public class CreditoServicio {
 
-    /** Un asociado puede deber hasta 3 veces lo que tiene ahorrado. */
+    /** Un empleado puede deber hasta 3 veces lo que tiene ahorrado. */
     public static final int VECES_AHORRO = 3;
     public static final int PLAZO_MIN = 1;
     public static final int PLAZO_MAX = 36;
 
     private final CreditoRepositorio creditos;
-    private final AsociadoRepositorio asociados;
+    private final EmpleadoRepositorio empleados;
     private final CuotaRepositorio cuotas;
     private final ConsultasHibernate consultas;
 
-    public CreditoServicio(CreditoRepositorio creditos, AsociadoRepositorio asociados,
+    public CreditoServicio(CreditoRepositorio creditos, EmpleadoRepositorio empleados,
                            CuotaRepositorio cuotas, ConsultasHibernate consultas) {
         this.creditos = creditos;
-        this.asociados = asociados;
+        this.empleados = empleados;
         this.cuotas = cuotas;
         this.consultas = consultas;
     }
@@ -48,26 +48,26 @@ public class CreditoServicio {
     }
 
     /** Cupo total: 3 veces lo ahorrado (sin descontar deudas). */
-    public BigDecimal cupoMaximo(Long asociadoId) {
-        return consultas.totalAhorradoPor(asociadoId).multiply(BigDecimal.valueOf(VECES_AHORRO));
+    public BigDecimal cupoMaximo(Long empleadoId) {
+        return consultas.totalAhorradoPor(empleadoId).multiply(BigDecimal.valueOf(VECES_AHORRO));
     }
 
     /** Cupo que todavía puede pedir: cupo total menos lo que ya debe o tiene por aprobar. */
-    public BigDecimal cupoDisponible(Long asociadoId) {
-        return cupoMaximo(asociadoId)
-                .subtract(consultas.deudaComprometidaPor(asociadoId))
+    public BigDecimal cupoDisponible(Long empleadoId) {
+        return cupoMaximo(empleadoId)
+                .subtract(consultas.deudaComprometidaPor(empleadoId))
                 .max(BigDecimal.ZERO);
     }
 
     @Transactional
-    public Credito solicitar(Long asociadoId, BigDecimal monto, Integer plazoMeses, LineaCredito linea) {
-        if (asociadoId == null)
-            throw new ReglaNegocioException("Selecciona el asociado que pide el crédito");
-        Asociado asociado = asociados.findById(asociadoId)
-                .orElseThrow(() -> new IllegalArgumentException("El asociado no existe"));
+    public Credito solicitar(Long empleadoId, BigDecimal monto, Integer plazoMeses, LineaCredito linea) {
+        if (empleadoId == null)
+            throw new ReglaNegocioException("Selecciona el empleado que pide el crédito");
+        Empleado empleado = empleados.findById(empleadoId)
+                .orElseThrow(() -> new IllegalArgumentException("El empleado no existe"));
 
-        if (!asociado.isActivo())
-            throw new ReglaNegocioException("El asociado está retirado y no puede pedir créditos");
+        if (!empleado.isActivo())
+            throw new ReglaNegocioException("El empleado está retirado y no puede pedir créditos");
         if (linea == null)
             throw new ReglaNegocioException("Selecciona la línea de crédito");
         if (monto == null || monto.signum() <= 0)
@@ -75,13 +75,13 @@ public class CreditoServicio {
         if (plazoMeses == null || plazoMeses < PLAZO_MIN || plazoMeses > PLAZO_MAX)
             throw new ReglaNegocioException("El plazo debe estar entre " + PLAZO_MIN + " y " + PLAZO_MAX + " meses");
 
-        BigDecimal disponible = cupoDisponible(asociadoId);
+        BigDecimal disponible = cupoDisponible(empleadoId);
         if (monto.compareTo(disponible) > 0)
             throw new ReglaNegocioException("El monto supera el cupo disponible ($" + pesos(disponible)
                     + "). El cupo es " + VECES_AHORRO + " veces lo ahorrado, menos lo que ya debe o tiene por aprobar.");
 
         Credito credito = new Credito();
-        credito.setAsociado(asociado);
+        credito.setEmpleado(empleado);
         credito.setMonto(monto.setScale(0, RoundingMode.HALF_UP));
         credito.setPlazoMeses(plazoMeses);
         credito.setLinea(linea);
@@ -126,8 +126,8 @@ public class CreditoServicio {
                 .orElseThrow(() -> new IllegalArgumentException("El crédito no existe"));
         if (c.getEstado() != EstadoCredito.SOLICITADO)
             throw new ReglaNegocioException("Solo se pueden aprobar o rechazar créditos en estado Solicitado");
-        if (nuevo == EstadoCredito.APROBADO && !c.getAsociado().isActivo())
-            throw new ReglaNegocioException("No se puede aprobar: el asociado fue retirado del fondo");
+        if (nuevo == EstadoCredito.APROBADO && !c.getEmpleado().isActivo())
+            throw new ReglaNegocioException("No se puede aprobar: el empleado fue retirado del fondo");
         c.setEstado(nuevo);
         // No hace falta llamar a save(): Hibernate detecta el cambio (dirty checking)
         // y hace el UPDATE automáticamente al terminar la transacción.

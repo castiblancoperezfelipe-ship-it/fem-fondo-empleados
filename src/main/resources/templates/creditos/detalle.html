@@ -10,7 +10,7 @@
     <div class="titulo-pagina">
             <h1>Crédito #<span th:text="${c.id}">1</span></h1>
             <p class="sub">
-                <a th:href="@{/asociados/{id}(id=${c.asociado.id})}" th:text="${c.asociado.nombreCompleto}">Nombre</a>
+                <a th:href="@{/empleados/{id}(id=${c.empleado.id})}" th:text="${c.empleado.nombreCompleto}">Nombre</a>
                 · <span th:text="${c.linea.etiqueta}">Línea</span>
                 · solicitado el <span th:text="${#temporals.format(c.fechaSolicitud, 'dd/MM/yyyy')}">fecha</span>
             </p>

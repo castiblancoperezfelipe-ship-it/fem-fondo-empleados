@@ -5,33 +5,34 @@
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
     <div class="contenedor">
-        <a th:href="@{/asociados}" class="volver">&larr; Asociados</a>
+        <a th:href="@{/empleados}" class="volver">&larr; Empleados</a>
         <div th:replace="~{fragmentos/base :: alertas}"></div>
 
         <div class="titulo-pagina">
             <div class="avatar-grande" aria-hidden="true"><span th:text="${a.iniciales}">VR</span></div>
             <h1 th:text="${a.nombreCompleto}">Nombre</h1>
             <p class="sub">
-                <span th:text="${a.cargo} + ' · ' + ${a.tienda}">Cargo · Tienda</span><br>
-                <span th:if="${a.correo}"><a th:href="'mailto:' + ${a.correo}" th:text="${a.correo}">correo</a> · </span>
-                C.C. <span class="tabular" th:text="${a.cedula}">123</span>
+                <span th:text="${a.cargo.nombre}">Cargo</span> · C.C. <span class="tabular" th:text="${a.documento}">123</span><br>
+                Celular <span class="tabular" th:text="${a.celular}">310</span>
+                <span th:if="${a.correo}"> · <a th:href="'mailto:' + ${a.correo}" th:text="${a.correo}">correo</a></span>
+                <span th:if="${a.direccion}"><br><span th:text="${a.direccion}">Dirección</span></span>
             </p>
             <span class="etiqueta" th:classappend="${a.activo} ? 'e-activo' : 'e-inactivo'"
-                  th:text="${a.activo} ? 'Activo' : 'Retirado'">Activo</span>
+                  th:text="${a.activo} ? 'Activo' : 'Inactivo'">Activo</span>
             <div class="acciones">
-                <a th:href="@{/asociados/{id}/editar(id=${a.id})}" class="btn btn-secundario">Editar datos</a>
-                <form th:if="${a.activo}" class="en-linea" th:action="@{/asociados/{id}/estado(id=${a.id})}" method="post"
-                      onsubmit="return confirm('¿Retirar a este asociado del fondo? No podrá pedir créditos ni registrar aportes.')">
-                    <button class="btn btn-secundario" type="submit">Retirar del fondo</button>
+                <a th:href="@{/empleados/{id}/editar(id=${a.id})}" class="btn btn-secundario">Editar datos</a>
+                <form th:if="${a.activo}" class="en-linea" th:action="@{/empleados/{id}/inactivar(id=${a.id})}" method="post"
+                      onsubmit="return confirm('¿Inactivar a este empleado? No podrá pedir préstamos ni registrar aportes. Su historial se conserva.')">
+                    <button class="btn btn-secundario" type="submit">Inactivar</button>
                 </form>
-                <form th:unless="${a.activo}" class="en-linea" th:action="@{/asociados/{id}/estado(id=${a.id})}" method="post">
+                <form th:unless="${a.activo}" class="en-linea" th:action="@{/empleados/{id}/reactivar(id=${a.id})}" method="post">
                     <button class="btn btn-secundario" type="submit">Reactivar</button>
                 </form>
-                <a th:if="${a.activo}" th:href="@{/creditos/nuevo(asociadoId=${a.id})}" class="btn">Solicitar crédito</a>
+                <a th:if="${a.activo}" th:href="@{/creditos/nuevo(empleadoId=${a.id})}" class="btn">Solicitar préstamo</a>
             </div>
         </div>
 
-        <section class="rejilla rejilla-4" aria-label="Resumen del asociado">
+        <section class="rejilla rejilla-4" aria-label="Resumen del empleado">
             <div class="tarjeta kpi">
                 <p class="dato-etiqueta">Total ahorrado</p>
                 <p class="dato-valor acento" th:text="'$' + ${#numbers.formatDecimal(totalAhorrado, 1, 'POINT', 0, 'COMMA')}">$0</p>
@@ -45,12 +46,12 @@
             <div class="tarjeta kpi">
                 <p class="dato-etiqueta">Salario</p>
                 <p class="dato-valor" th:text="'$' + ${#numbers.formatDecimal(a.salario, 1, 'POINT', 0, 'COMMA')}">$0</p>
-                <p class="dato-nota" th:text="'Ahorro sugerido 5%: $' + ${#numbers.formatDecimal(a.salario * 0.05, 1, 'POINT', 0, 'COMMA')}">5%</p>
+                <p class="dato-nota" th:text="'Base del cargo: $' + ${#numbers.formatDecimal(a.cargo.salario, 1, 'POINT', 0, 'COMMA')}">Base</p>
             </div>
             <div class="tarjeta kpi">
-                <p class="dato-etiqueta">Afiliado desde</p>
-                <p class="dato-valor" th:text="${a.fechaIngreso != null} ? ${#temporals.format(a.fechaIngreso, 'MMM yyyy')} : '—'">—</p>
-                <p class="dato-nota" th:if="${a.fechaIngreso != null}" th:text="${#temporals.format(a.fechaIngreso, 'dd/MM/yyyy')}">fecha</p>
+                <p class="dato-etiqueta">Fecha de nacimiento</p>
+                <p class="dato-valor" th:text="${#temporals.format(a.fechaNacimiento, 'dd/MM/yyyy')}">—</p>
+                <p class="dato-nota" th:text="${T(java.time.Period).between(a.fechaNacimiento, #temporals.createToday()).years} + ' años'">años</p>
             </div>
         </section>
     </div>
@@ -61,7 +62,7 @@
                 <div class="tarjeta">
                     <div class="tarjeta-titulo">
                         <h2>Aportes</h2>
-                        <a th:if="${a.activo}" th:href="@{/aportes(asociadoId=${a.id})}">Registrar aporte &rarr;</a>
+                        <a th:if="${a.activo}" th:href="@{/aportes(empleadoId=${a.id})}">Registrar aporte &rarr;</a>
                     </div>
                     <div class="tabla-caja lista-corta">
                         <table>
@@ -81,8 +82,8 @@
 
                 <div class="tarjeta">
                     <div class="tarjeta-titulo">
-                        <h2>Créditos</h2>
-                        <a th:if="${a.activo}" th:href="@{/creditos/nuevo(asociadoId=${a.id})}">Solicitar &rarr;</a>
+                        <h2>Préstamos</h2>
+                        <a th:if="${a.activo}" th:href="@{/creditos/nuevo(empleadoId=${a.id})}">Solicitar &rarr;</a>
                     </div>
                     <div class="tabla-caja">
                         <table>
@@ -94,7 +95,7 @@
                                 <td><span class="etiqueta" th:classappend="'e-' + ${c.estado}" th:text="${c.estado.etiqueta}">Estado</span></td>
                                 <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.monto, 1, 'POINT', 0, 'COMMA')}">$0</td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(a.creditos)}"><td colspan="4" class="vacio">Sin créditos.</td></tr>
+                            <tr th:if="${#lists.isEmpty(a.creditos)}"><td colspan="4" class="vacio">Sin préstamos.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -102,20 +103,6 @@
             </div>
         </div>
     </section>
-
-    <div class="contenedor">
-        <section class="tarjeta zona-peligro">
-            <div>
-                <h2>Eliminar asociado</h2>
-                <p class="suave">Borra también todos sus aportes, créditos y cuotas (cascade de Hibernate). No se puede deshacer.
-                    Si solo dejó de trabajar, mejor usa «Retirar del fondo».</p>
-            </div>
-            <form th:action="@{/asociados/{id}/eliminar(id=${a.id})}" method="post"
-                  onsubmit="return confirm('¿Eliminar este asociado y todos sus movimientos? No se puede deshacer.')">
-                <button class="btn btn-peligro" type="submit" th:text="'Eliminar a ' + ${a.nombres}">Eliminar</button>
-            </form>
-        </section>
-    </div>
 </main>
 <footer th:replace="~{fragmentos/base :: pie}"></footer>
 </body>
