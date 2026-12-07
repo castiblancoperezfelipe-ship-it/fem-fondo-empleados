@@ -49,26 +49,11 @@ public class EmpleadoServicio {
         return empleados.save(nuevo);                       // INSERT
     }
 
-    /**
-     * RF-03: edita los datos del empleado.
-     * (En la sesión 4 este cambio quedará "pendiente de firma" hasta que el empleado
-     * lo firme con el código que le llega por WhatsApp.)
+    /*
+     * Editar los datos de un empleado YA NO se hace aquí: el cambio queda pendiente de
+     * firma y solo se aplica cuando el empleado lo firma con su código (RN-07).
+     * Ver ActualizacionServicio.
      */
-    @Transactional
-    public Empleado actualizar(Long id, Empleado datos) {
-        Empleado bd = buscar(id);                           // entidad "managed" por Hibernate
-        validarUnicos(datos, id);
-        bd.setDocumento(datos.getDocumento());
-        bd.setNombres(datos.getNombres());
-        bd.setApellidos(datos.getApellidos());
-        bd.setCelular(datos.getCelular());
-        bd.setCorreo(datos.getCorreo());
-        bd.setDireccion(datos.getDireccion());
-        bd.setFechaNacimiento(datos.getFechaNacimiento());
-        bd.setCargo(cargoValido(datos.getCargo()));
-        bd.setSalario(datos.getSalario());
-        return bd;                                          // UPDATE automático (dirty checking)
-    }
 
     /** RF-04: borrado lógico. El empleado queda en la base con activo = false. */
     @Transactional
@@ -88,7 +73,7 @@ public class EmpleadoServicio {
     }
 
     /** RN-01: el documento y el celular no pueden repetirse entre empleados. */
-    private void validarUnicos(Empleado datos, Long idActual) {
+    public void validarUnicos(Empleado datos, Long idActual) {
         boolean documentoOcupado = idActual == null
                 ? empleados.existsByDocumento(datos.getDocumento())
                 : empleados.existsByDocumentoAndIdNot(datos.getDocumento(), idActual);
@@ -102,7 +87,7 @@ public class EmpleadoServicio {
             throw new ReglaNegocioException("celular", "Ese celular ya está registrado a otro empleado");
     }
 
-    private Cargo cargoValido(Cargo cargo) {
+    public Cargo cargoValido(Cargo cargo) {
         if (cargo == null || cargo.getId() == null)
             throw new ReglaNegocioException("cargo", "Selecciona el cargo");
         return cargos.findById(cargo.getId())

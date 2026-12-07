@@ -9,11 +9,12 @@
     <div class="titulo-pagina">
         <h1 th:text="${empleado.id == null} ? 'Registrar empleado' : 'Editar empleado'">Registrar empleado</h1>
         <p class="sub">Los campos con * son obligatorios</p>
+        <p class="sub" th:if="${empleado.id != null}">Los cambios quedan <strong>pendientes de firma</strong>: se aplican cuando el empleado ingresa el código que le llega por WhatsApp.</p>
     </div>
 
-    <div class="alerta alerta-error" role="alert" th:if="${#fields.hasErrors('${empleado.*}')}">
+    <div class="alerta alerta-error" role="alert" th:if="${errorGeneral != null or #fields.hasErrors('${empleado.*}')}">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v4.5M10 13.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <span>Revisa los campos marcados en rojo.</span>
+        <span th:text="${errorGeneral} ?: 'Revisa los campos marcados en rojo.'">Revisa los campos marcados en rojo.</span>
     </div>
 
     <form class="tarjeta" th:action="@{/empleados/guardar}" th:object="${empleado}" method="post" novalidate>
@@ -96,7 +97,7 @@
 
         <div class="pie-form">
             <a th:href="${empleado.id == null} ? @{/empleados} : @{/empleados/{id}(id=${empleado.id})}" class="btn btn-secundario">Cancelar</a>
-            <button type="submit" class="btn" th:text="${empleado.id == null} ? 'Registrar empleado' : 'Guardar cambios'">Guardar</button>
+            <button type="submit" class="btn" th:text="${empleado.id == null} ? 'Registrar empleado' : 'Enviar cambios a firma'">Guardar</button>
         </div>
     </form>
 </div>
