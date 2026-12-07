@@ -3,8 +3,8 @@
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${titulo} + ' · Rubí'">Rubí</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%237564B5'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+    <title th:text="${titulo} + ' · FEM'">FEM</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%237564B5'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
@@ -16,8 +16,8 @@
 <header th:fragment="barra" class="barra">
     <a href="#contenido" class="saltar">Saltar al contenido</a>
     <div class="barra-logo">
-        <a th:href="@{/}" class="marca" aria-label="Rubí, fondo de empleados. Ir al inicio">
-            <span class="marca-nombre">RUBÍ</span>
+        <a th:href="@{/}" class="marca" aria-label="FEM, fondo de empleados. Ir al inicio">
+            <span class="marca-nombre">FEM</span>
             <span class="marca-sub">fondo de empleados</span>
         </a>
     </div>
@@ -25,9 +25,9 @@
         <a th:href="@{/}" th:classappend="${activo == 'inicio'} ? 'activo'"
            th:attr="aria-current=${activo == 'inicio'} ? 'page'">
             <svg class="flecha" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6M5.5 2.5L8 5 5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Inicio</a>
-        <a th:href="@{/asociados}" th:classappend="${activo == 'asociados'} ? 'activo'"
-           th:attr="aria-current=${activo == 'asociados'} ? 'page'">
-            <svg class="flecha" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6M5.5 2.5L8 5 5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Asociados</a>
+        <a th:href="@{/empleados}" th:classappend="${activo == 'empleados'} ? 'activo'"
+           th:attr="aria-current=${activo == 'empleados'} ? 'page'">
+            <svg class="flecha" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6M5.5 2.5L8 5 5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Empleados</a>
         <a th:href="@{/aportes}" th:classappend="${activo == 'aportes'} ? 'activo'"
            th:attr="aria-current=${activo == 'aportes'} ? 'page'">
             <svg class="flecha" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6M5.5 2.5L8 5 5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Aportes</a>
@@ -51,8 +51,8 @@
 
 <!-- Footer -->
 <footer th:fragment="pie" class="pie">
-    <p class="pie-logo">RUBÍ</p>
-    <p>Rubí Cosméticos · Fondo de Empleados · Taller SENA ORM con Hibernate</p>
+    <p class="pie-logo">FEM</p>
+    <p>Fondo de Empleados FEM · Taller SENA ADSO · Escenario de práctica</p>
 </footer>
 
 </body>
