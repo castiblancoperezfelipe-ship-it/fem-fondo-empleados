@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Rubí'">Rubí</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%237564B5'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<!-- Header: logo centrado arriba y menú debajo -->
+<header th:fragment="barra" class="barra">
+    <a href="#contenido" class="saltar">Saltar al contenido</a>
+    <div class="barra-logo">
+        <a th:href="@{/}" class="marca" aria-label="Rubí, fondo de empleados. Ir al inicio">
+            <span class="marca-nombre">RUBÍ</span>
+            <span class="marca-sub">fondo de empleados</span>
+        </a>
+    </div>
+    <nav class="menu" aria-label="Principal">
+        <a th:href="@{/}" th:classappend="${activo == 'inicio'} ? 'activo'"
+           th:attr="aria-current=${activo == 'inicio'} ? 'page'">
+            <svg class="flecha" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6M5.5 2.5L8 5 5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Inicio</a>
+        <a th:href="@{/asociados}" th:classappend="${activo == 'asociados'} ? 'activo'"
+           th:attr="aria-current=${activo == 'asociados'} ? 'page'">
+            <svg class="flecha" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6M5.5 2.5L8 5 5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Asociados</a>
+        <a th:href="@{/aportes}" th:classappend="${activo == 'aportes'} ? 'activo'"
+           th:attr="aria-current=${activo == 'aportes'} ? 'page'">
+            <svg class="flecha" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6M5.5 2.5L8 5 5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Aportes</a>
+        <a th:href="@{/creditos}" th:classappend="${activo == 'creditos'} ? 'activo'"
+           th:attr="aria-current=${activo == 'creditos'} ? 'page'">
+            <svg class="flecha" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6M5.5 2.5L8 5 5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Créditos</a>
+    </nav>
+</header>
+
+<!-- Alertas (mensajes flash de los controladores) -->
+<div th:fragment="alertas">
+    <div class="alerta alerta-ok" th:if="${ok}" role="status">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span th:text="${ok}">Listo</span>
+    </div>
+    <div class="alerta alerta-error" th:if="${error}" role="alert">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4.5M10 13.5v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span th:text="${error}">Error</span>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer th:fragment="pie" class="pie">
+    <p class="pie-logo">RUBÍ</p>
+    <p>Rubí Cosméticos · Fondo de Empleados · Taller SENA ORM con Hibernate</p>
+</footer>
+
+</body>
+</html>

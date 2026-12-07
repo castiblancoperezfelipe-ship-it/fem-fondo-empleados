@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head(${asociado.id == null} ? 'Nuevo asociado' : 'Editar asociado')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor medio">
+    <a th:href="${asociado.id == null} ? @{/asociados} : @{/asociados/{id}(id=${asociado.id})}" class="volver">&larr; Volver</a>
+    <div class="titulo-pagina">
+        <h1 th:text="${asociado.id == null} ? 'Registrar asociado' : 'Editar asociado'">Registrar asociado</h1>
+        <p class="sub">Los campos con * son obligatorios</p>
+    </div>
+
+    <div class="alerta alerta-error" role="alert" th:if="${#fields.hasErrors('${asociado.*}')}">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v4.5M10 13.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Revisa los campos marcados en rojo.</span>
+    </div>
+
+    <form class="tarjeta" th:action="@{/asociados/guardar}" th:object="${asociado}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+
+        <fieldset class="grupo">
+            <legend>Datos personales</legend>
+            <div class="campos">
+                <div class="campo" th:classappend="${#fields.hasErrors('nombres')} ? 'con-error'">
+                    <label for="nombres">Nombres *</label>
+                    <input id="nombres" th:field="*{nombres}" autocomplete="given-name" maxlength="60" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('apellidos')} ? 'con-error'">
+                    <label for="apellidos">Apellidos *</label>
+                    <input id="apellidos" th:field="*{apellidos}" autocomplete="family-name" maxlength="60" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('cedula')} ? 'con-error'">
+                    <label for="cedula">Cédula *</label>
+                    <input id="cedula" th:field="*{cedula}" inputmode="numeric" maxlength="15" pattern="[0-9]{5,15}" required>
+                    <span class="ayuda">Solo números, sin puntos</span>
+                    <span class="error-campo" th:if="${#fields.hasErrors('cedula')}" th:errors="*{cedula}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('correo')} ? 'con-error'">
+                    <label for="correo">Correo</label>
+                    <input id="correo" type="email" th:field="*{correo}" placeholder="nombre@rubicosmeticos.co" maxlength="100" autocomplete="email">
+                    <span class="error-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="grupo">
+            <legend>Datos laborales</legend>
+            <div class="campos">
+                <div class="campo" th:classappend="${#fields.hasErrors('cargo')} ? 'con-error'">
+                    <label for="cargo">Cargo *</label>
+                    <input id="cargo" th:field="*{cargo}" list="cargos" maxlength="60" required>
+                    <datalist id="cargos">
+                        <option value="Asesora de belleza"><option value="Maquilladora profesional">
+                        <option value="Asesora de skincare"><option value="Cajera">
+                        <option value="Jefe de tienda"><option value="Auxiliar de bodega">
+                    </datalist>
+                    <span class="error-campo" th:if="${#fields.hasErrors('cargo')}" th:errors="*{cargo}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('tienda')} ? 'con-error'">
+                    <label for="tienda">Tienda *</label>
+                    <input id="tienda" th:field="*{tienda}" list="tiendas" maxlength="60" required>
+                    <datalist id="tiendas">
+                        <option value="Tienda Duitama Centro"><option value="Tienda Sogamoso">
+                        <option value="Tienda Tunja"><option value="Bodega Principal">
+                    </datalist>
+                    <span class="error-campo" th:if="${#fields.hasErrors('tienda')}" th:errors="*{tienda}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('salario')} ? 'con-error'">
+                    <label for="salario">Salario mensual *</label>
+                    <div class="con-prefijo">
+                        <span aria-hidden="true">$</span>
+                        <input id="salario" type="number" min="0" step="1000" inputmode="numeric" th:field="*{salario}" required>
+                    </div>
+                    <span class="ayuda">El ahorro obligatorio sugerido es el 5% del salario</span>
+                    <span class="error-campo" th:if="${#fields.hasErrors('salario')}" th:errors="*{salario}"></span>
+                </div>
+                <div class="campo" th:classappend="${#fields.hasErrors('fechaIngreso')} ? 'con-error'">
+                    <label for="fechaIngreso">Fecha de ingreso *</label>
+                    <input id="fechaIngreso" type="date" th:field="*{fechaIngreso}" th:max="${#temporals.createToday()}" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('fechaIngreso')}" th:errors="*{fechaIngreso}"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="pie-form">
+            <a th:href="${asociado.id == null} ? @{/asociados} : @{/asociados/{id}(id=${asociado.id})}" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn" th:text="${asociado.id == null} ? 'Registrar asociado' : 'Guardar cambios'">Guardar</button>
+        </div>
+    </form>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

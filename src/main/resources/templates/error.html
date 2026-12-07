@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Error')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor angosto">
+    <div class="tarjeta estado-vacio">
+        <p class="antetitulo" th:text="'Error ' + ${status}">Error</p>
+        <h1 th:text="${status == 404} ? 'Esta página no existe' : 'Algo salió mal'">Algo salió mal</h1>
+        <p class="sub" th:text="${status == 404} ? 'Revisa la dirección o vuelve al inicio.'
+                                : 'No pudimos completar la operación. Revisa los datos e inténtalo de nuevo.'">Mensaje</p>
+        <div class="acciones centrado">
+            <a href="javascript:history.back()" class="btn btn-secundario">Volver atrás</a>
+            <a th:href="@{/}" class="btn">Ir al inicio</a>
+        </div>
+    </div>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

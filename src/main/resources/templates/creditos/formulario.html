@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Solicitar crédito')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor medio">
+    <a th:href="@{/creditos}" class="volver">&larr; Créditos</a>
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="titulo-pagina">
+        <h1>Solicitar crédito</h1>
+        <p class="sub">El cupo es 3 veces lo ahorrado, menos lo que el asociado ya debe o tiene por aprobar</p>
+    </div>
+
+    <div class="rejilla rejilla-3-1">
+        <form class="tarjeta" id="form-credito" th:action="@{/creditos}" method="post">
+            <div class="campos">
+                <div class="campo ancho">
+                    <label for="asociadoId">Asociado *</label>
+                    <select id="asociadoId" name="asociadoId" required>
+                        <option value="" disabled th:selected="${seleccionado == null}">Selecciona…</option>
+                        <option th:each="a : ${asociados}" th:value="${a.id}"
+                                th:text="${a.nombreCompleto} + ' — ' + ${a.tienda}"
+                                th:attr="data-cupo=${cupos[a.id]}"
+                                th:selected="${a.id == seleccionado}">Nombre</option>
+                    </select>
+                    <span class="ayuda" id="cupo-ayuda" aria-live="polite">Elige un asociado para ver su cupo disponible</span>
+                </div>
+                <div class="campo ancho">
+                    <span class="etiqueta-grupo" id="linea-titulo">Línea de crédito *</span>
+                    <div class="opciones" role="radiogroup" aria-labelledby="linea-titulo">
+                        <label class="opcion" th:each="l, it : ${lineas}">
+                            <input type="radio" name="linea" th:value="${l}"
+                                   th:attr="data-tasa=${tasas.get(l)}"
+                                   th:checked="${lineaPrevia != null ? lineaPrevia == l : it.first}">
+                            <span class="opcion-cuerpo">
+                                <strong th:text="${l.etiqueta}">Línea</strong>
+                                <span th:text="${#numbers.formatDecimal(tasas.get(l), 1, 'POINT', 1, 'COMMA')} + '% mensual'">1,5%</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="monto">Monto *</label>
+                    <div class="con-prefijo">
+                        <span aria-hidden="true">$</span>
+                        <input id="monto" name="monto" type="number" min="10000" step="10000" required
+                               inputmode="numeric" th:value="${montoPrevio}">
+                    </div>
+                    <span class="ayuda">Múltiplos de $10.000</span>
+                </div>
+                <div class="campo">
+                    <label for="plazoMeses">Plazo (meses) *</label>
+                    <input id="plazoMeses" name="plazoMeses" type="number" min="1" th:max="${plazoMax}"
+                           th:value="${plazoPrevio != null ? plazoPrevio : 12}" required>
+                    <span class="ayuda" th:text="'Entre 1 y ' + ${plazoMax} + ' meses'">Entre 1 y 36 meses</span>
+                </div>
+            </div>
+            <div class="pie-form">
+                <a th:href="@{/creditos}" class="btn btn-secundario">Cancelar</a>
+                <button type="submit" class="btn">Solicitar crédito</button>
+            </div>
+        </form>
+
+        <aside class="tarjeta simulador pegajosa" aria-labelledby="sim-titulo">
+            <h2 id="sim-titulo">Simulación</h2>
+            <p class="dato-etiqueta">Cuota mensual estimada</p>
+            <p class="dato-valor acento" id="sim-cuota">—</p>
+            <dl class="lista-datos">
+                <dt>Total intereses</dt><dd id="sim-intereses">—</dd>
+                <dt>Total a pagar</dt><dd id="sim-total">—</dd>
+                <dt>Cupo disponible</dt><dd id="sim-cupo">—</dd>
+            </dl>
+            <p class="aviso" id="sim-aviso" hidden>El monto supera el cupo disponible.</p>
+            <p class="suave">Cuota fija (sistema francés). Es un cálculo de referencia; la tabla definitiva se genera al solicitar.</p>
+        </aside>
+    </div>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+<script>
+(function () {
+    const f = document.getElementById('form-credito');
+    const sel = f.asociadoId, monto = f.monto, plazo = f.plazoMeses;
+    const peso = v => '$' + Math.round(v).toLocaleString('es-CO');
+    const $ = id => document.getElementById(id);
+
+    function cupo() {
+        const o = sel.options[sel.selectedIndex];
+        return o && o.dataset.cupo !== undefined ? Number(o.dataset.cupo) : null;
+    }
+    function calcular() {
+        const c = cupo();
+        $('cupo-ayuda').textContent = c === null ? 'Elige un asociado para ver su cupo disponible'
+            : 'Cupo disponible: ' + peso(c);
+        $('sim-cupo').textContent = c === null ? '—' : peso(c);
+
+        const linea = f.querySelector('input[name=linea]:checked');
+        const P = Number(monto.value), n = parseInt(plazo.value, 10);
+        const r = linea ? Number(linea.dataset.tasa) / 100 : 0;
+        const excede = c !== null && P > c;
+        $('sim-aviso').hidden = !excede;
+        monto.setCustomValidity(excede ? 'El monto supera el cupo disponible (' + peso(c) + ')' : '');
+
+        if (!(P > 0) || !(n >= 1)) {
+            ['sim-cuota', 'sim-intereses', 'sim-total'].forEach(id => $(id).textContent = '—');
+            return;
+        }
+        const cuota = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
+        $('sim-cuota').textContent = peso(cuota);
+        $('sim-intereses').textContent = peso(cuota * n - P);
+        $('sim-total').textContent = peso(cuota * n);
+    }
+    f.addEventListener('input', calcular);
+    f.addEventListener('change', calcular);
+    calcular();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Inicio')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-titulo">
+        <p class="antetitulo">Fondo de empleados Rubí</p>
+        <h1 id="hero-titulo">Ahorra hoy, brilla mañana</h1>
+        <p>Tu ahorro mensual crece con el equipo y te abre la puerta a créditos con tasas pensadas para ti.</p>
+        <div class="acciones">
+            <a th:href="@{/aportes}" class="btn btn-secundario">Registrar aporte</a>
+            <a th:href="@{/creditos/nuevo}" class="btn">Solicitar crédito</a>
+        </div>
+    </section>
+
+    <div class="contenedor">
+        <div class="titulo-pagina">
+            <h2 class="micro">Resumen del fondo</h2>
+        </div>
+
+        <!-- Indicadores -->
+        <section class="rejilla rejilla-4 mb" aria-label="Indicadores">
+            <div class="tarjeta kpi">
+                <p class="dato-etiqueta">Total ahorrado</p>
+                <p class="dato-valor acento" th:text="'$' + ${#numbers.formatDecimal(totalAhorrado, 1, 'POINT', 0, 'COMMA')}">$0</p>
+                <p class="dato-nota">Suma de todos los aportes</p>
+            </div>
+            <div class="tarjeta kpi">
+                <p class="dato-etiqueta">Cartera vigente</p>
+                <p class="dato-valor" th:text="'$' + ${#numbers.formatDecimal(carteraVigente, 1, 'POINT', 0, 'COMMA')}">$0</p>
+                <p class="dato-nota">Capital que aún se debe</p>
+            </div>
+            <a class="tarjeta kpi kpi-enlace" th:href="@{/asociados}">
+                <p class="dato-etiqueta">Asociados activos</p>
+                <p class="dato-valor" th:text="${asociadosActivos}">0</p>
+                <p class="dato-nota">Ver asociados &rarr;</p>
+            </a>
+            <a class="tarjeta kpi kpi-enlace" th:classappend="${pendientes > 0} ? 'kpi-alerta'"
+               th:href="@{/creditos(estado='SOLICITADO')}">
+                <p class="dato-etiqueta">Créditos por aprobar</p>
+                <p class="dato-valor" th:text="${pendientes}">0</p>
+                <p class="dato-nota" th:text="${pendientes > 0} ? 'Revisar solicitudes →' : 'Todo al día'">Revisar</p>
+            </a>
+        </section>
+    </div>
+
+    <!-- Gráficas en sección nude -->
+    <section class="seccion-nude">
+        <div class="contenedor">
+            <div class="rejilla rejilla-2">
+                <div class="tarjeta">
+                    <h2>Ahorro por tienda</h2>
+                    <p class="vacio" th:if="${#lists.isEmpty(ahorroPorTienda)}">Todavía no hay aportes.</p>
+                    <div th:each="fila : ${ahorroPorTienda}" class="barra-fila">
+                        <div class="barra-texto">
+                            <span th:text="${fila[0]}">Tienda</span>
+                            <strong class="num" th:text="'$' + ${#numbers.formatDecimal(fila[1], 1, 'POINT', 0, 'COMMA')}">$0</strong>
+                        </div>
+                        <div class="barra-pista">
+                            <div class="barra-relleno"
+                                 th:style="'width:' + ${ahorroPorTienda[0][1].doubleValue() > 0 ? fila[1].doubleValue() * 100 / ahorroPorTienda[0][1].doubleValue() : 0} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tarjeta">
+                    <h2>Cartera por línea de crédito</h2>
+                    <p class="vacio" th:if="${#lists.isEmpty(carteraPorLinea)}">No hay créditos aprobados.</p>
+                    <div class="tabla-caja" th:unless="${#lists.isEmpty(carteraPorLinea)}">
+                        <table>
+                            <thead><tr><th scope="col">Línea</th><th scope="col" class="num">Créditos</th><th scope="col" class="num">Monto</th></tr></thead>
+                            <tbody>
+                            <tr th:each="fila : ${carteraPorLinea}">
+                                <td><span class="punto" th:classappend="'p-' + ${fila[0]}"></span><span th:text="${fila[0].etiqueta}">Línea</span></td>
+                                <td class="num" th:text="${fila[1]}">0</td>
+                                <td class="num" th:text="'$' + ${#numbers.formatDecimal(fila[2], 1, 'POINT', 0, 'COMMA')}">$0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Últimos aportes -->
+    <div class="contenedor">
+        <section class="tarjeta">
+            <div class="tarjeta-titulo">
+                <h2>Últimos aportes</h2>
+                <a th:href="@{/aportes}">Ver todos &rarr;</a>
+            </div>
+            <div class="tabla-caja">
+                <table>
+                    <thead><tr><th scope="col">Asociado</th><th scope="col">Tipo</th><th scope="col">Fecha</th><th scope="col" class="num">Valor</th></tr></thead>
+                    <tbody>
+                    <tr th:each="ap : ${ultimosAportes}">
+                        <td><a th:href="@{/asociados/{id}(id=${ap.asociado.id})}" th:text="${ap.asociado.nombreCompleto}">Nombre</a></td>
+                        <td th:text="${ap.tipo.etiqueta}">Tipo</td>
+                        <td class="tabular" th:text="${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">Fecha</td>
+                        <td class="num" th:text="'$' + ${#numbers.formatDecimal(ap.valor, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(ultimosAportes)}"><td colspan="4" class="vacio">Todavía no hay aportes.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

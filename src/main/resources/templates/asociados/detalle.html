@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head(${a.nombreCompleto})}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+    <div class="contenedor">
+        <a th:href="@{/asociados}" class="volver">&larr; Asociados</a>
+        <div th:replace="~{fragmentos/base :: alertas}"></div>
+
+        <div class="titulo-pagina">
+            <div class="avatar-grande" aria-hidden="true"><span th:text="${a.iniciales}">VR</span></div>
+            <h1 th:text="${a.nombreCompleto}">Nombre</h1>
+            <p class="sub">
+                <span th:text="${a.cargo} + ' · ' + ${a.tienda}">Cargo · Tienda</span><br>
+                <span th:if="${a.correo}"><a th:href="'mailto:' + ${a.correo}" th:text="${a.correo}">correo</a> · </span>
+                C.C. <span class="tabular" th:text="${a.cedula}">123</span>
+            </p>
+            <span class="etiqueta" th:classappend="${a.activo} ? 'e-activo' : 'e-inactivo'"
+                  th:text="${a.activo} ? 'Activo' : 'Retirado'">Activo</span>
+            <div class="acciones">
+                <a th:href="@{/asociados/{id}/editar(id=${a.id})}" class="btn btn-secundario">Editar datos</a>
+                <form th:if="${a.activo}" class="en-linea" th:action="@{/asociados/{id}/estado(id=${a.id})}" method="post"
+                      onsubmit="return confirm('¿Retirar a este asociado del fondo? No podrá pedir créditos ni registrar aportes.')">
+                    <button class="btn btn-secundario" type="submit">Retirar del fondo</button>
+                </form>
+                <form th:unless="${a.activo}" class="en-linea" th:action="@{/asociados/{id}/estado(id=${a.id})}" method="post">
+                    <button class="btn btn-secundario" type="submit">Reactivar</button>
+                </form>
+                <a th:if="${a.activo}" th:href="@{/creditos/nuevo(asociadoId=${a.id})}" class="btn">Solicitar crédito</a>
+            </div>
+        </div>
+
+        <section class="rejilla rejilla-4" aria-label="Resumen del asociado">
+            <div class="tarjeta kpi">
+                <p class="dato-etiqueta">Total ahorrado</p>
+                <p class="dato-valor acento" th:text="'$' + ${#numbers.formatDecimal(totalAhorrado, 1, 'POINT', 0, 'COMMA')}">$0</p>
+                <p class="dato-nota" th:text="${#lists.size(a.aportes)} + ' aportes'">0 aportes</p>
+            </div>
+            <div class="tarjeta kpi">
+                <p class="dato-etiqueta">Cupo disponible</p>
+                <p class="dato-valor" th:text="'$' + ${#numbers.formatDecimal(cupoDisponible, 1, 'POINT', 0, 'COMMA')}">$0</p>
+                <p class="dato-nota" th:text="'De $' + ${#numbers.formatDecimal(cupo, 1, 'POINT', 0, 'COMMA')} + ' (3× ahorro)'">De $0</p>
+            </div>
+            <div class="tarjeta kpi">
+                <p class="dato-etiqueta">Salario</p>
+                <p class="dato-valor" th:text="'$' + ${#numbers.formatDecimal(a.salario, 1, 'POINT', 0, 'COMMA')}">$0</p>
+                <p class="dato-nota" th:text="'Ahorro sugerido 5%: $' + ${#numbers.formatDecimal(a.salario * 0.05, 1, 'POINT', 0, 'COMMA')}">5%</p>
+            </div>
+            <div class="tarjeta kpi">
+                <p class="dato-etiqueta">Afiliado desde</p>
+                <p class="dato-valor" th:text="${a.fechaIngreso != null} ? ${#temporals.format(a.fechaIngreso, 'MMM yyyy')} : '—'">—</p>
+                <p class="dato-nota" th:if="${a.fechaIngreso != null}" th:text="${#temporals.format(a.fechaIngreso, 'dd/MM/yyyy')}">fecha</p>
+            </div>
+        </section>
+    </div>
+
+    <section class="seccion-nude">
+        <div class="contenedor">
+            <div class="rejilla rejilla-2">
+                <div class="tarjeta">
+                    <div class="tarjeta-titulo">
+                        <h2>Aportes</h2>
+                        <a th:if="${a.activo}" th:href="@{/aportes(asociadoId=${a.id})}">Registrar aporte &rarr;</a>
+                    </div>
+                    <div class="tabla-caja lista-corta">
+                        <table>
+                            <thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col" class="num">Valor</th></tr></thead>
+                            <tbody>
+                            <!-- a.aportes: Hibernate carga la lista (LAZY) solo cuando se usa aquí -->
+                            <tr th:each="ap : ${a.aportes}">
+                                <td class="tabular" th:text="${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">fecha</td>
+                                <td th:text="${ap.tipo.etiqueta}">tipo</td>
+                                <td class="num" th:text="'$' + ${#numbers.formatDecimal(ap.valor, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(a.aportes)}"><td colspan="3" class="vacio">Sin aportes todavía.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tarjeta">
+                    <div class="tarjeta-titulo">
+                        <h2>Créditos</h2>
+                        <a th:if="${a.activo}" th:href="@{/creditos/nuevo(asociadoId=${a.id})}">Solicitar &rarr;</a>
+                    </div>
+                    <div class="tabla-caja">
+                        <table>
+                            <thead><tr><th scope="col">#</th><th scope="col">Línea</th><th scope="col">Estado</th><th scope="col" class="num">Monto</th></tr></thead>
+                            <tbody>
+                            <tr th:each="c : ${a.creditos}">
+                                <td><a th:href="@{/creditos/{id}(id=${c.id})}" th:text="'#' + ${c.id}">1</a></td>
+                                <td th:text="${c.linea.etiqueta}">Línea</td>
+                                <td><span class="etiqueta" th:classappend="'e-' + ${c.estado}" th:text="${c.estado.etiqueta}">Estado</span></td>
+                                <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.monto, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(a.creditos)}"><td colspan="4" class="vacio">Sin créditos.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="contenedor">
+        <section class="tarjeta zona-peligro">
+            <div>
+                <h2>Eliminar asociado</h2>
+                <p class="suave">Borra también todos sus aportes, créditos y cuotas (cascade de Hibernate). No se puede deshacer.
+                    Si solo dejó de trabajar, mejor usa «Retirar del fondo».</p>
+            </div>
+            <form th:action="@{/asociados/{id}/eliminar(id=${a.id})}" method="post"
+                  onsubmit="return confirm('¿Eliminar este asociado y todos sus movimientos? No se puede deshacer.')">
+                <button class="btn btn-peligro" type="submit" th:text="'Eliminar a ' + ${a.nombres}">Eliminar</button>
+            </form>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

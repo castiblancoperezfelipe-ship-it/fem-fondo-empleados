@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Crédito #' + ${c.id})}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor">
+    <a th:href="@{/creditos}" class="volver">&larr; Créditos</a>
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="titulo-pagina">
+            <h1>Crédito #<span th:text="${c.id}">1</span></h1>
+            <p class="sub">
+                <a th:href="@{/asociados/{id}(id=${c.asociado.id})}" th:text="${c.asociado.nombreCompleto}">Nombre</a>
+                · <span th:text="${c.linea.etiqueta}">Línea</span>
+                · solicitado el <span th:text="${#temporals.format(c.fechaSolicitud, 'dd/MM/yyyy')}">fecha</span>
+            </p>
+            <span class="etiqueta" th:classappend="'e-' + ${c.estado}" th:text="${c.estado.etiqueta}">Estado</span>
+        <div class="acciones" th:if="${c.estado.name() == 'SOLICITADO'}">
+            <form class="en-linea" th:action="@{/creditos/{id}/rechazar(id=${c.id})}" method="post"
+                  onsubmit="return confirm('¿Rechazar este crédito? No se puede deshacer.')">
+                <button class="btn btn-peligro" type="submit">Rechazar crédito</button>
+            </form>
+            <form class="en-linea" th:action="@{/creditos/{id}/aprobar(id=${c.id})}" method="post">
+                <button class="btn" type="submit">Aprobar crédito</button>
+            </form>
+        </div>
+    </div>
+
+    <section class="rejilla rejilla-4 mb" aria-label="Resumen del crédito">
+        <div class="tarjeta kpi">
+            <p class="dato-etiqueta">Monto</p>
+            <p class="dato-valor acento" th:text="'$' + ${#numbers.formatDecimal(c.monto, 1, 'POINT', 0, 'COMMA')}">$0</p>
+            <p class="dato-nota" th:text="'Intereses: $' + ${#numbers.formatDecimal(c.totalIntereses, 1, 'POINT', 0, 'COMMA')}">Intereses</p>
+        </div>
+        <div class="tarjeta kpi">
+            <p class="dato-etiqueta">Cuota mensual</p>
+            <p class="dato-valor" th:text="'$' + ${#numbers.formatDecimal(c.valorCuotaFija, 1, 'POINT', 0, 'COMMA')}">$0</p>
+            <p class="dato-nota">Cuota fija</p>
+        </div>
+        <div class="tarjeta kpi">
+            <p class="dato-etiqueta">Tasa · Plazo</p>
+            <p class="dato-valor" th:text="${#numbers.formatDecimal(c.tasaMensual, 1, 'POINT', 1, 'COMMA')} + '% · ' + ${c.plazoMeses} + ' m'">—</p>
+            <p class="dato-nota">Tasa mensual</p>
+        </div>
+        <div class="tarjeta kpi">
+            <p class="dato-etiqueta">Capital pendiente</p>
+            <p class="dato-valor" th:if="${c.estado.name() == 'APROBADO' or c.estado.name() == 'PAGADO'}"
+               th:text="'$' + ${#numbers.formatDecimal(c.saldoPendiente, 1, 'POINT', 0, 'COMMA')}">$0</p>
+            <p class="dato-valor apagado" th:unless="${c.estado.name() == 'APROBADO' or c.estado.name() == 'PAGADO'}">—</p>
+            <div class="progreso" th:if="${c.estado.name() == 'APROBADO' or c.estado.name() == 'PAGADO'}">
+                <div class="barra-pista"><div class="barra-relleno" th:style="'width:' + ${c.porcentajePagado} + '%'"></div></div>
+                <p class="dato-nota" th:text="${c.cuotasPagadas} + ' de ' + ${c.plazoMeses} + ' cuotas pagadas'">0 de 12</p>
+            </div>
+            <p class="dato-nota" th:if="${c.estado.name() == 'SOLICITADO'}">Se activa al aprobar</p>
+            <p class="dato-nota" th:if="${c.estado.name() == 'RECHAZADO'}">Crédito rechazado</p>
+        </div>
+    </section>
+
+    <section class="tarjeta">
+        <div class="tarjeta-titulo">
+            <h2>Tabla de amortización</h2>
+            <span class="suave" th:if="${c.estado.name() == 'APROBADO' and c.proximaCuota != null}"
+                  th:text="'Próxima cuota: #' + ${c.proximaCuota.numero} + ' · vence ' + ${#temporals.format(c.proximaCuota.fechaVencimiento, 'dd/MM/yyyy')}">Próxima</span>
+        </div>
+        <div class="tabla-caja">
+            <table>
+                <thead>
+                <tr><th scope="col">#</th><th scope="col">Vence</th><th scope="col" class="num">Cuota</th><th scope="col" class="num">Capital</th>
+                    <th scope="col" class="num">Interés</th><th scope="col" class="num">Saldo</th><th scope="col">Estado</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="q : ${c.cuotas}"
+                    th:with="esProxima=${c.estado.name() == 'APROBADO' and c.proximaCuota != null and q.id == c.proximaCuota.id},
+                             vencida=${c.estado.name() == 'APROBADO' and !q.pagada and q.fechaVencimiento.isBefore(hoy)}"
+                    th:classappend="${q.pagada} ? 'fila-pagada' : (${esProxima} ? 'fila-proxima' : '')">
+                    <td th:text="${q.numero}">1</td>
+                    <td th:text="${#temporals.format(q.fechaVencimiento, 'dd/MM/yyyy')}">fecha</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(q.valorCuota, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(q.capital, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(q.interes, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(q.saldoDespues, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="celda-estado">
+                        <span th:if="${q.pagada}" class="etiqueta e-APROBADO"
+                              th:text="'Pagada ' + ${#temporals.format(q.fechaPago, 'dd/MM')}">Pagada</span>
+                        <span th:if="${vencida}" class="etiqueta e-vencida">Vencida</span>
+                        <form th:if="${esProxima}" class="en-linea"
+                              th:action="@{/creditos/cuotas/{id}/pagar(id=${q.id})}" method="post">
+                            <input type="hidden" name="creditoId" th:value="${c.id}">
+                            <button class="btn btn-chico" type="submit" th:text="'Pagar cuota ' + ${q.numero}">Pagar cuota</button>
+                        </form>
+                        <span th:if="${!q.pagada and !esProxima and !vencida}" class="suave">Pendiente</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

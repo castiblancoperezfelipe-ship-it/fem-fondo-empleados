@@ -1,0 +1,125 @@
+package com.rubi.fem.repositorio;
+
+import com.rubi.fem.modelo.EstadoCredito;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.hibernate.Session;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * ============================================================
+ *  HIBERNATE "A LA VISTA"
+ *  Aquí no usamos los repositorios automáticos de Spring:
+ *  sacamos la Session de Hibernate y escribimos HQL a mano.
+ *  Ideal para explicar en la exposición cómo trabaja el ORM.
+ * ============================================================
+ */
+@Repository
+@Transactional(readOnly = true)
+public class ConsultasHibernate {
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    /** Obtiene la Session nativa de Hibernate a partir del EntityManager de JPA. */
+    private Session session() {
+        return entityManager.unwrap(Session.class);
+    }
+
+    private static BigDecimal cero(BigDecimal valor) {
+        return valor != null ? valor : BigDecimal.ZERO;   // SUM devuelve null si no hay filas
+    }
+
+    /** Total ahorrado en el fondo (suma de todos los aportes). */
+    public BigDecimal totalAhorrado() {
+        return cero(session()
+                .createQuery("SELECT SUM(a.valor) FROM Aporte a", BigDecimal.class)
+                .getSingleResult());
+    }
+
+    /** Total ahorrado por un asociado. Usa un parámetro con nombre (:id). */
+    public BigDecimal totalAhorradoPor(Long asociadoId) {
+        return cero(session()
+                .createQuery("SELECT SUM(a.valor) FROM Aporte a WHERE a.asociado.id = :id", BigDecimal.class)
+                .setParameter("id", asociadoId)
+                .getSingleResult());
+    }
+
+    /**
+     * Cartera vigente: capital que los asociados todavía le deben al fondo
+     * (cuotas sin pagar de créditos aprobados). Navega cuota -> crédito en el HQL.
+     */
+    public BigDecimal carteraVigente() {
+        return cero(session()
+                .createQuery("""
+                        SELECT SUM(q.capital) FROM Cuota q
+                        WHERE q.pagada = false AND q.credito.estado = :estado
+                        """, BigDecimal.class)
+                .setParameter("estado", EstadoCredito.APROBADO)
+                .getSingleResult());
+    }
+
+    /**
+     * Dinero que un asociado ya tiene comprometido con el fondo:
+     * capital pendiente de sus créditos aprobados + monto de los que están por aprobar.
+     * Se resta del cupo para que no pueda endeudarse sin límite pidiendo varios créditos.
+     */
+    public BigDecimal deudaComprometidaPor(Long asociadoId) {
+        BigDecimal pendienteAprobados = session()
+                .createQuery("""
+                        SELECT SUM(q.capital) FROM Cuota q
+                        WHERE q.pagada = false
+                          AND q.credito.estado = :aprobado
+                          AND q.credito.asociado.id = :id
+                        """, BigDecimal.class)
+                .setParameter("aprobado", EstadoCredito.APROBADO)
+                .setParameter("id", asociadoId)
+                .getSingleResult();
+        BigDecimal solicitados = session()
+                .createQuery("""
+                        SELECT SUM(c.monto) FROM Credito c
+                        WHERE c.estado = :solicitado AND c.asociado.id = :id
+                        """, BigDecimal.class)
+                .setParameter("solicitado", EstadoCredito.SOLICITADO)
+                .setParameter("id", asociadoId)
+                .getSingleResult();
+        return cero(pendienteAprobados).add(cero(solicitados));
+    }
+
+    /** Ahorro agrupado por tienda (GROUP BY navegando la relación aporte -> asociado). */
+    public List<Object[]> ahorroPorTienda() {
+        return session()
+                .createQuery("""
+                        SELECT a.asociado.tienda, SUM(a.valor)
+                        FROM Aporte a
+                        GROUP BY a.asociado.tienda
+                        ORDER BY SUM(a.valor) DESC
+                        """, Object[].class)
+                .getResultList();
+    }
+
+    /** Cartera por línea de crédito: cantidad y monto de créditos aprobados. */
+    public List<Object[]> carteraPorLinea() {
+        return session()
+                .createQuery("""
+                        SELECT c.linea, COUNT(c), SUM(c.monto)
+                        FROM Credito c
+                        WHERE c.estado = :estado
+                        GROUP BY c.linea
+                        ORDER BY SUM(c.monto) DESC
+                        """, Object[].class)
+                .setParameter("estado", EstadoCredito.APROBADO)
+                .getResultList();
+    }
+
+    /** Número de asociados activos. */
+    public Long asociadosActivos() {
+        return session()
+                .createQuery("SELECT COUNT(a) FROM Asociado a WHERE a.activo = true", Long.class)
+                .getSingleResult();
+    }
+}
