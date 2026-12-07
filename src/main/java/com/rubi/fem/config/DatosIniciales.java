@@ -91,10 +91,10 @@ public class DatosIniciales implements CommandLineRunner {
         List<Aporte> movimientos = new ArrayList<>();
         for (Empleado e : lista.subList(0, 6)) {
             BigDecimal aporteMensual = e.getSalario().multiply(new BigDecimal("0.05")).setScale(0);
+            // Los aportes de los 6 meses ANTERIORES; el del mes actual lo genera la nómina (RF-21)
             Afiliacion af = new Afiliacion(e, hoy.minusMonths(6).withDayOfMonth(1), aporteMensual);
-            for (int m = 5; m >= 0; m--) {
+            for (int m = 6; m >= 1; m--) {
                 LocalDate fecha = hoy.minusMonths(m).withDayOfMonth(5);
-                if (fecha.isAfter(hoy)) fecha = hoy;          // nunca aportes con fecha futura
                 movimientos.add(new Aporte(e, aporteMensual, fecha, TipoAporte.AHORRO_OBLIGATORIO));
                 af.abonar(aporteMensual);                     // el saldo es la suma de sus aportes
             }
