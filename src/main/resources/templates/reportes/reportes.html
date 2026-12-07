@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Reportes')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor">
+    <div class="titulo-pagina">
+        <h1>Reportes</h1>
+        <p class="sub">Préstamos por tipo y estado, y las consultas de la sección 6.2 del taller.
+            El reporte de descuentos por período está en <a th:href="@{/nomina}">Nómina</a>.</p>
+    </div>
+
+    <!-- RF-23 -->
+    <section class="tarjeta mb" aria-labelledby="r1">
+        <div class="tarjeta-titulo"><h2 id="r1">Préstamos por tipo y estado</h2><span class="suave">RF-23</span></div>
+        <div class="tabla-caja">
+            <table>
+                <thead><tr><th scope="col">Tipo</th>
+                    <th scope="col" class="num" th:each="e : ${estados}" th:text="${e.etiqueta}">Estado</th>
+                    <th scope="col" class="num">Total</th><th scope="col" class="num">Monto prestado</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${porTipo}">
+                    <th scope="row" th:text="${f.tipo}">Tipo</th>
+                    <td class="num" th:each="e : ${estados}" th:text="${f.cantidad.get(e) ?: 0}">0</td>
+                    <td class="num"><strong th:text="${f.total}">0</strong></td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(f.monto, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                </tr>
+                </tbody>
+                <tfoot><tr><th scope="row">Total</th>
+                    <td class="num" th:each="e : ${estados}" th:text="${totalPorEstado.get(e) ?: 0}">0</td>
+                    <td class="num"><strong th:text="${totalPrestamos}">0</strong></td><td></td></tr></tfoot>
+            </table>
+        </div>
+    </section>
+
+    <!-- 6.2 (1) -->
+    <section class="tarjeta mb" aria-labelledby="r2">
+        <div class="tarjeta-titulo"><h2 id="r2">Cuotas mensuales frente al salario</h2><span class="suave">Consulta 6.2 · 1</span></div>
+        <div class="tabla-caja">
+            <table>
+                <thead><tr><th scope="col">Empleado</th><th scope="col" class="num">Salario</th>
+                    <th scope="col" class="num">Total cuotas</th><th scope="col" class="num">% del salario</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${cuotas}">
+                    <td><a th:href="@{/empleados/{id}(id=${f.id})}" th:text="${f.nombre}">Nombre</a></td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(f.salario, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(f.cuotas, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(f.porcentaje, 1, 'POINT', 1, 'COMMA')} + '%'">0%</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="suave mt">Préstamos aprobados o en pago. El aporte al fondo no está incluido (RN-05 lo suma aparte).</p>
+    </section>
+
+    <!-- 6.2 (3) -->
+    <div class="rejilla rejilla-2 mb">
+        <section class="tarjeta" aria-labelledby="r3">
+            <div class="tarjeta-titulo"><h2 id="r3">Aprobados con las dos firmas</h2><span class="suave">6.2 · 3</span></div>
+            <div class="tabla-caja">
+                <table>
+                    <thead><tr><th scope="col">#</th><th scope="col">Empleado</th><th scope="col">Tipo</th><th scope="col">Estado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${conDosFirmas}">
+                        <td><a th:href="@{/prestamos/{id}(id=${p.id})}" th:text="'#' + ${p.id}">1</a></td>
+                        <td th:text="${p.empleado.nombreCompleto}">Nombre</td>
+                        <td th:text="${p.tipo.nombre}">Tipo</td>
+                        <td><span class="etiqueta" th:classappend="'e-' + ${p.estado}" th:text="${p.estado.etiqueta}">Estado</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(conDosFirmas)}"><td colspan="4" class="vacio">Ninguno.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="tarjeta" aria-labelledby="r4">
+            <div class="tarjeta-titulo"><h2 id="r4">Pendientes de firma</h2><span class="suave">6.2 · 3</span></div>
+            <div class="tabla-caja">
+                <table>
+                    <thead><tr><th scope="col">#</th><th scope="col">Empleado</th><th scope="col">Tipo</th><th scope="col">Falta</th></tr></thead>
+                    <tbody>
+                    <tr th:each="f : ${pendientes}" th:with="p=${f[0]}">
+                        <td><a th:href="@{/prestamos/{id}(id=${p.id})}" th:text="'#' + ${p.id}">1</a></td>
+                        <td th:text="${p.empleado.nombreCompleto}">Nombre</td>
+                        <td th:text="${p.tipo.nombre}">Tipo</td>
+                        <td th:text="${f[1] > 0} ? 'Firma del gerente' : 'Firma del empleado'">Falta</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pendientes)}"><td colspan="4" class="vacio">Ninguno.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- 6.2 (4) -->
+    <section class="tarjeta" aria-labelledby="r5">
+        <div class="tarjeta-titulo"><h2 id="r5">Total recaudado por tipo de préstamo</h2><span class="suave">6.2 · 4</span></div>
+        <div class="tabla-caja">
+            <table>
+                <thead><tr><th scope="col">Tipo</th><th scope="col" class="num">Cuotas pagadas</th>
+                    <th scope="col" class="num">Total recaudado</th><th scope="col" class="num">De eso, intereses</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${recaudado}">
+                    <th scope="row" th:text="${f[0]}">Tipo</th>
+                    <td class="num" th:text="${f[1]}">0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(f[2], 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(f[3], 1, 'POINT', 0, 'COMMA')}">$0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recaudado)}"><td colspan="4" class="vacio">Todavía no se ha pagado ninguna cuota.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="suave mt">Suma las cuotas pagadas por descuento de nómina o por pago directo.</p>
+    </section>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>
