@@ -21,13 +21,13 @@
                     <th scope="col" class="num">Total</th><th scope="col" class="num">Monto prestado</th></tr></thead>
                 <tbody>
                 <tr th:each="f : ${porTipo}">
-                    <th scope="row" th:text="${f.tipo}">Tipo</th>
+                    <td><strong th:text="${f.tipo}">Tipo</strong></td>
                     <td class="num" th:each="e : ${estados}" th:text="${f.cantidad.get(e) ?: 0}">0</td>
                     <td class="num"><strong th:text="${f.total}">0</strong></td>
                     <td class="num" th:text="'$' + ${#numbers.formatDecimal(f.monto, 1, 'POINT', 0, 'COMMA')}">$0</td>
                 </tr>
                 </tbody>
-                <tfoot><tr><th scope="row">Total</th>
+                <tfoot><tr><td><strong>Total</strong></td>
                     <td class="num" th:each="e : ${estados}" th:text="${totalPorEstado.get(e) ?: 0}">0</td>
                     <td class="num"><strong th:text="${totalPrestamos}">0</strong></td><td></td></tr></tfoot>
             </table>
@@ -101,7 +101,7 @@
                     <th scope="col" class="num">Total recaudado</th><th scope="col" class="num">De eso, intereses</th></tr></thead>
                 <tbody>
                 <tr th:each="f : ${recaudado}">
-                    <th scope="row" th:text="${f[0]}">Tipo</th>
+                    <td><strong th:text="${f[0]}">Tipo</strong></td>
                     <td class="num" th:text="${f[1]}">0</td>
                     <td class="num" th:text="'$' + ${#numbers.formatDecimal(f[2], 1, 'POINT', 0, 'COMMA')}">$0</td>
                     <td class="num" th:text="'$' + ${#numbers.formatDecimal(f[3], 1, 'POINT', 0, 'COMMA')}">$0</td>

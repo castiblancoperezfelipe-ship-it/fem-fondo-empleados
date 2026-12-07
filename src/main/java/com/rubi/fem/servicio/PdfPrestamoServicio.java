@@ -71,7 +71,7 @@ public class PdfPrestamoServicio {
         fila(datos, "Tipo de préstamo", p.getTipo().getNombre());
         fila(datos, "Monto", "$" + PrestamoServicio.pesos(p.getMonto()));
         fila(datos, "Plazo", p.getPlazoMeses() + " meses");
-        fila(datos, "Tasa mensual", p.getTasaMensual().stripTrailingZeros().toPlainString() + " %");
+        fila(datos, "Tasa mensual", p.getTasaMensual().stripTrailingZeros().toPlainString().replace('.', ',') + " %");
         fila(datos, "Cuota fija mensual", "$" + PrestamoServicio.pesos(p.getCuotaMensual()));
         fila(datos, "Total de intereses", "$" + PrestamoServicio.pesos(p.getTotalIntereses()));
         fila(datos, "Descuento por nómina", p.isDescuentaNomina() ? "Sí" : "No");
