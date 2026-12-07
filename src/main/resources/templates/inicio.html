@@ -8,10 +8,10 @@
     <section class="hero" aria-labelledby="hero-titulo">
         <p class="antetitulo">Fondo de empleados FEM</p>
         <h1 id="hero-titulo">Ahorra hoy, brilla mañana</h1>
-        <p>Tu ahorro mensual crece con el equipo y te abre la puerta a créditos con tasas pensadas para ti.</p>
+        <p>Tu ahorro mensual crece con el equipo y te abre la puerta a préstamos con tasas pensadas para ti.</p>
         <div class="acciones">
             <a th:href="@{/aportes}" class="btn btn-secundario">Registrar aporte</a>
-            <a th:href="@{/creditos/nuevo}" class="btn">Solicitar crédito</a>
+            <a th:href="@{/prestamos/nuevo}" class="btn">Solicitar préstamo</a>
         </div>
     </section>
 
@@ -38,8 +38,8 @@
                 <p class="dato-nota">Ver empleados &rarr;</p>
             </a>
             <a class="tarjeta kpi kpi-enlace" th:classappend="${pendientes > 0} ? 'kpi-alerta'"
-               th:href="@{/creditos(estado='SOLICITADO')}">
-                <p class="dato-etiqueta">Créditos por aprobar</p>
+               th:href="@{/prestamos(estado='SOLICITADO')}">
+                <p class="dato-etiqueta">Préstamos por aprobar</p>
                 <p class="dato-valor" th:text="${pendientes}">0</p>
                 <p class="dato-nota" th:text="${pendientes > 0} ? 'Revisar solicitudes →' : 'Todo al día'">Revisar</p>
             </a>
@@ -67,10 +67,10 @@
 
                 <div class="tarjeta">
                     <h2>Cartera por tipo de préstamo</h2>
-                    <p class="vacio" th:if="${#lists.isEmpty(carteraPorTipo)}">No hay créditos aprobados.</p>
+                    <p class="vacio" th:if="${#lists.isEmpty(carteraPorTipo)}">No hay préstamos aprobados.</p>
                     <div class="tabla-caja" th:unless="${#lists.isEmpty(carteraPorTipo)}">
                         <table>
-                            <thead><tr><th scope="col">Tipo</th><th scope="col" class="num">Créditos</th><th scope="col" class="num">Monto</th></tr></thead>
+                            <thead><tr><th scope="col">Tipo</th><th scope="col" class="num">Préstamos</th><th scope="col" class="num">Monto</th></tr></thead>
                             <tbody>
                             <tr th:each="fila, it : ${carteraPorTipo}">
                                 <td><span class="punto" th:classappend="'p-' + ${it.index}"></span><span th:text="${fila[0]}">Tipo</span></td>

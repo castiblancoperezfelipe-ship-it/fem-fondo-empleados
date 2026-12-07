@@ -386,6 +386,7 @@ td a, td .etiqueta { white-space: nowrap; }   /* nombres en una línea; la tabla
 .e-APROBADO    { background: var(--salvia-fondo); color: var(--salvia-texto); }
 .e-RECHAZADO   { background: var(--gris-fondo);   color: var(--gris-texto); }
 .e-PAGADO      { background: var(--lila-suave);   color: var(--lila-texto); }
+.e-EN_PAGO     { background: var(--rosa-suave); color: var(--lila-texto); }
 .e-activo      { background: var(--salvia-fondo); color: var(--salvia-texto); }
 .e-inactivo    { background: var(--gris-fondo);   color: var(--gris-texto); }
 .e-vencida     { background: var(--error-fondo);  color: var(--error-texto); }
@@ -713,3 +714,7 @@ input:focus-visible, select:focus-visible { outline: none; }
         transition: none !important;
     }
 }
+
+/* Casilla (checkbox) con su texto al lado */
+.casilla { display: flex; align-items: center; gap: var(--e-3); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.casilla input { width: 18px; height: 18px; accent-color: var(--lila-texto); }

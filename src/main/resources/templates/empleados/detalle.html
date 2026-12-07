@@ -28,7 +28,7 @@
                 <form th:unless="${a.activo}" class="en-linea" th:action="@{/empleados/{id}/reactivar(id=${a.id})}" method="post">
                     <button class="btn btn-secundario" type="submit">Reactivar</button>
                 </form>
-                <a th:if="${a.activo and a.afiliado}" th:href="@{/creditos/nuevo(empleadoId=${a.id})}" class="btn">Solicitar préstamo</a>
+                <a th:if="${a.activo and a.afiliado}" th:href="@{/prestamos/nuevo(empleadoId=${a.id})}" class="btn">Solicitar préstamo</a>
             </div>
         </div>
 
@@ -39,9 +39,9 @@
                 <p class="dato-nota" th:text="${#lists.size(a.aportes)} + ' aportes'">0 aportes</p>
             </div>
             <div class="tarjeta kpi">
-                <p class="dato-etiqueta">Cupo disponible</p>
-                <p class="dato-valor" th:text="'$' + ${#numbers.formatDecimal(cupoDisponible, 1, 'POINT', 0, 'COMMA')}">$0</p>
-                <p class="dato-nota" th:text="'De $' + ${#numbers.formatDecimal(cupo, 1, 'POINT', 0, 'COMMA')} + ' (3× ahorro)'">De $0</p>
+                <p class="dato-etiqueta">Capacidad de pago</p>
+                <p class="dato-valor" th:text="'$' + ${#numbers.formatDecimal(capacidad.disponible, 1, 'POINT', 0, 'COMMA')}">$0</p>
+                <p class="dato-nota" th:text="'Cuota máxima. Límite 50%: $' + ${#numbers.formatDecimal(capacidad.limite, 1, 'POINT', 0, 'COMMA')}">Límite</p>
             </div>
             <div class="tarjeta kpi">
                 <p class="dato-etiqueta">Salario</p>
@@ -55,7 +55,7 @@
             </div>
         </section>
 
-        <!-- RF-05: afiliación al fondo / RF-07: estado de cuenta -->
+        <!-- RF-05: afiliación al fondo / RF-07: estado de cuenta / RN-05: capacidad -->
         <section class="tarjeta bloque-cuenta" th:unless="${a.afiliado}" aria-labelledby="afiliar-titulo">
             <div class="tarjeta-titulo"><h2 id="afiliar-titulo">Afiliación al fondo</h2></div>
             <p class="suave" th:if="${a.activo}">Este empleado todavía no está afiliado. Sin afiliación no puede hacer aportes ni pedir préstamos.</p>
@@ -136,19 +136,19 @@
                 <div class="tarjeta">
                     <div class="tarjeta-titulo">
                         <h2>Préstamos</h2>
-                        <a th:if="${a.activo and a.afiliado}" th:href="@{/creditos/nuevo(empleadoId=${a.id})}">Solicitar &rarr;</a>
+                        <a th:if="${a.activo and a.afiliado}" th:href="@{/prestamos/nuevo(empleadoId=${a.id})}">Solicitar &rarr;</a>
                     </div>
                     <div class="tabla-caja">
                         <table>
                             <thead><tr><th scope="col">#</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col" class="num">Monto</th></tr></thead>
                             <tbody>
-                            <tr th:each="c : ${a.creditos}">
-                                <td><a th:href="@{/creditos/{id}(id=${c.id})}" th:text="'#' + ${c.id}">1</a></td>
+                            <tr th:each="c : ${a.prestamos}">
+                                <td><a th:href="@{/prestamos/{id}(id=${c.id})}" th:text="'#' + ${c.id}">1</a></td>
                                 <td th:text="${c.tipo.nombre}">Tipo</td>
                                 <td><span class="etiqueta" th:classappend="'e-' + ${c.estado}" th:text="${c.estado.etiqueta}">Estado</span></td>
                                 <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.monto, 1, 'POINT', 0, 'COMMA')}">$0</td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(a.creditos)}"><td colspan="4" class="vacio">Sin préstamos.</td></tr>
+                            <tr th:if="${#lists.isEmpty(a.prestamos)}"><td colspan="4" class="vacio">Sin préstamos.</td></tr>
                             </tbody>
                         </table>
                     </div>

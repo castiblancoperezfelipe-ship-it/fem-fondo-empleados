@@ -4,10 +4,10 @@ import com.rubi.fem.modelo.*;
 import com.rubi.fem.repositorio.AfiliacionRepositorio;
 import com.rubi.fem.repositorio.AporteRepositorio;
 import com.rubi.fem.repositorio.CargoRepositorio;
-import com.rubi.fem.repositorio.CreditoRepositorio;
+import com.rubi.fem.repositorio.PrestamoRepositorio;
 import com.rubi.fem.repositorio.EmpleadoRepositorio;
 import com.rubi.fem.repositorio.TipoPrestamoRepositorio;
-import com.rubi.fem.servicio.CreditoServicio;
+import com.rubi.fem.servicio.PrestamoServicio;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,17 +29,17 @@ public class DatosIniciales implements CommandLineRunner {
     private final CargoRepositorio cargos;
     private final EmpleadoRepositorio empleados;
     private final AporteRepositorio aportes;
-    private final CreditoRepositorio creditos;
+    private final PrestamoRepositorio prestamos;
     private final TipoPrestamoRepositorio tipos;
     private final AfiliacionRepositorio afiliaciones;
 
     public DatosIniciales(CargoRepositorio cargos, EmpleadoRepositorio empleados,
-                          AporteRepositorio aportes, CreditoRepositorio creditos,
+                          AporteRepositorio aportes, PrestamoRepositorio prestamos,
                           TipoPrestamoRepositorio tipos, AfiliacionRepositorio afiliaciones) {
         this.cargos = cargos;
         this.empleados = empleados;
         this.aportes = aportes;
-        this.creditos = creditos;
+        this.prestamos = prestamos;
         this.tipos = tipos;
         this.afiliaciones = afiliaciones;
     }
@@ -101,17 +101,20 @@ public class DatosIniciales implements CommandLineRunner {
         lista.get(3).getAfiliacion().abonar(new BigDecimal("400000"));
         aportes.saveAll(movimientos);
 
-        creditos.save(credito(lista.get(0), "1000000", 12, libre,
-                EstadoCredito.APROBADO, hoy.minusMonths(3), 2));
-        creditos.save(credito(lista.get(1), "600000", 6, libranza,
-                EstadoCredito.APROBADO, hoy.minusMonths(2), 1));
-        creditos.save(credito(lista.get(3), "2500000", 24, educativo,
-                EstadoCredito.SOLICITADO, hoy, 0));
+        // Un préstamo en cada estado: en pago, aprobado (sin cuotas pagadas) y solicitado
+        prestamos.save(prestamo(lista.get(0), "1000000", 12, libre,
+                EstadoPrestamo.EN_PAGO, hoy.minusMonths(3), 2));
+        prestamos.save(prestamo(lista.get(1), "600000", 6, libranza,
+                EstadoPrestamo.EN_PAGO, hoy.minusMonths(2), 1));
+        prestamos.save(prestamo(lista.get(4), "8000000", 48, vehiculo,
+                EstadoPrestamo.APROBADO, hoy.minusDays(10), 0));
+        prestamos.save(prestamo(lista.get(3), "2500000", 24, educativo,
+                EstadoPrestamo.SOLICITADO, hoy, 0));
     }
 
-    private Credito credito(Empleado e, String monto, int plazo, TipoPrestamo tipo,
-                            EstadoCredito estado, LocalDate fecha, int cuotasPagadas) {
-        Credito c = new Credito();
+    private Prestamo prestamo(Empleado e, String monto, int plazo, TipoPrestamo tipo,
+                            EstadoPrestamo estado, LocalDate fecha, int cuotasPagadas) {
+        Prestamo c = new Prestamo();
         c.setEmpleado(e);
         c.setMonto(new BigDecimal(monto));
         c.setPlazoMeses(plazo);
@@ -119,7 +122,7 @@ public class DatosIniciales implements CommandLineRunner {
         c.setTasaMensual(tipo.getTasa());
         c.setEstado(estado);
         c.setFechaSolicitud(fecha);
-        CreditoServicio.generarCuotas(c);
+        PrestamoServicio.generarCuotas(c);
         for (int i = 0; i < cuotasPagadas; i++) {
             Cuota q = c.getCuotas().get(i);
             q.setPagada(true);

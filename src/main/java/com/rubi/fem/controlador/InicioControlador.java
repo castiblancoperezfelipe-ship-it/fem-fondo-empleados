@@ -1,9 +1,9 @@
 package com.rubi.fem.controlador;
 
-import com.rubi.fem.modelo.EstadoCredito;
+import com.rubi.fem.modelo.EstadoPrestamo;
 import com.rubi.fem.repositorio.AporteRepositorio;
 import com.rubi.fem.repositorio.ConsultasHibernate;
-import com.rubi.fem.repositorio.CreditoRepositorio;
+import com.rubi.fem.repositorio.PrestamoRepositorio;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,13 +13,13 @@ public class InicioControlador {
 
     private final ConsultasHibernate consultas;
     private final AporteRepositorio aportes;
-    private final CreditoRepositorio creditos;
+    private final PrestamoRepositorio prestamos;
 
     public InicioControlador(ConsultasHibernate consultas, AporteRepositorio aportes,
-                             CreditoRepositorio creditos) {
+                             PrestamoRepositorio prestamos) {
         this.consultas = consultas;
         this.aportes = aportes;
-        this.creditos = creditos;
+        this.prestamos = prestamos;
     }
 
     @GetMapping("/")
@@ -28,7 +28,7 @@ public class InicioControlador {
         model.addAttribute("totalAhorrado", consultas.totalAhorrado());
         model.addAttribute("carteraVigente", consultas.carteraVigente());
         model.addAttribute("empleadosActivos", consultas.empleadosActivos());
-        model.addAttribute("pendientes", creditos.countByEstado(EstadoCredito.SOLICITADO));
+        model.addAttribute("pendientes", prestamos.countByEstado(EstadoPrestamo.SOLICITADO));
         model.addAttribute("ahorroPorCargo", consultas.ahorroPorCargo());
         model.addAttribute("carteraPorTipo", consultas.carteraPorTipo());
         model.addAttribute("ultimosAportes", aportes.listarConEmpleado().stream().limit(6).toList());
