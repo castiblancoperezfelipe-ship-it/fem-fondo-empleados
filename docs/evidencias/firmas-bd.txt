@@ -1,0 +1,58 @@
+Tabla firma en MySQL (base fem) después de las pruebas: códigos, hora de envío, hora de firma, intentos y estado.
+- Préstamos 1-3: firmas de los datos de prueba (sql/fem.sql).
+- Préstamo 4: doble firma hecha en la app; el empleado tuvo 1 intento fallido antes de acertar.
+- Préstamo 5: firmó el empleado; la gerente falló 3 veces (firma 11 queda vencida) y se le envió un código nuevo (firma 13, pendiente).
+- actualizacion_datos 1 y 2: cambios de datos que el empleado firmó con su código.
+
++----------+---------------------+-----+----------+--------------------------+------------+------------+----------------------------+----------------------------+----------+-----------+
+| id_firma | doc_tipo            | ref | firmante | nombre_firmante          | celular    | codigo_otp | enviado_el                 | firmado_el                 | intentos | estado    |
++----------+---------------------+-----+----------+--------------------------+------------+------------+----------------------------+----------------------------+----------+-----------+
+|        1 | prestamo            |   1 | empleado | Valentina Ríos Gómez     | 3101110001 | 482913     | 2026-09-07 09:27:00.000000 | 2026-09-07 09:30:00.000000 |        0 | firmado   |
+|        2 | prestamo            |   1 | gerente  | Daniela Cárdenas Vargas  | 3101110004 | 730158     | 2026-09-07 11:27:00.000000 | 2026-09-07 11:30:00.000000 |        0 | firmado   |
+|        3 | prestamo            |   2 | empleado | Camilo Suárez Pinto      | 3101110002 | 265047     | 2026-10-07 09:27:00.000000 | 2026-10-07 09:30:00.000000 |        0 | firmado   |
+|        4 | prestamo            |   2 | gerente  | Daniela Cárdenas Vargas  | 3101110004 | 918362     | 2026-10-07 11:27:00.000000 | 2026-10-07 11:30:00.000000 |        0 | firmado   |
+|        5 | prestamo            |   3 | empleado | Santiago Pérez Niño      | 3101110005 | 540721     | 2026-11-27 09:27:00.000000 | 2026-11-27 09:30:00.000000 |        0 | firmado   |
+|        6 | prestamo            |   3 | gerente  | Daniela Cárdenas Vargas  | 3101110004 | 103896     | 2026-11-27 11:27:00.000000 | 2026-11-27 11:30:00.000000 |        0 | firmado   |
+|        7 | prestamo            |   4 | empleado | Mariana López Castro     | 3101110006 | 193624     | 2026-12-07 14:42:39.858558 | 2026-12-07 14:42:41.982566 |        1 | firmado   |
+|        8 | prestamo            |   4 | gerente  | Daniela Cárdenas Vargas  | 3101110004 | 240232     | 2026-12-07 14:42:41.989630 | 2026-12-07 14:42:43.694652 |        0 | firmado   |
+|        9 | actualizacion_datos |   1 | empleado | Laura Medina Rojas       | 3101110003 | 933182     | 2026-12-07 14:43:13.720085 | 2026-12-07 14:43:18.231831 |        0 | firmado   |
+|       10 | prestamo            |   5 | empleado | Laura Medina Rojas       | 3101110003 | 284545     | 2026-12-07 14:44:23.814929 | 2026-12-07 14:44:26.868946 |        0 | firmado   |
+|       11 | prestamo            |   5 | gerente  | Daniela Cárdenas Vargas  | 3101110004 | 813036     | 2026-12-07 14:44:26.871947 | NULL                       |        3 | vencido   |
+|       12 | actualizacion_datos |   2 | empleado | Santiago Pérez Niño      | 3101110005 | 406721     | 2026-12-07 14:44:41.921195 | 2026-12-07 14:44:45.017343 |        0 | firmado   |
+|       13 | prestamo            |   5 | gerente  | Daniela Cárdenas Vargas  | 3101110004 | 965809     | 2026-12-07 14:45:24.582122 | NULL                       |        0 | pendiente |
++----------+---------------------+-----+----------+--------------------------+------------+------------+----------------------------+----------------------------+----------+-----------+
+
+Préstamos:
++-------------+------------------------+------------+-------------+---------------+------------+
+| id_prestamo | empleado               | monto      | plazo_meses | cuota_mensual | estado     |
++-------------+------------------------+------------+-------------+---------------+------------+
+|           1 | Valentina Ríos Gómez   | 1000000.00 |          12 |      93402.00 | en_pago    |
+|           2 | Camilo Suárez Pinto    |  600000.00 |           6 |     105315.00 | en_pago    |
+|           3 | Santiago Pérez Niño    | 8000000.00 |          48 |     220220.00 | en_pago    |
+|           4 | Mariana López Castro   | 2500000.00 |          24 |     116288.00 | en_pago    |
+|           5 | Laura Medina Rojas     | 1500000.00 |          24 |      77521.00 | solicitado |
++-------------+------------------------+------------+-------------+---------------+------------+
+
+Actualizaciones de datos:
++------------------+-------------+-------------------------------------------------------------------------------------------------------------------+----------+----------------------------+
+| id_actualizacion | id_empleado | cambios                                                                                                           | estado   | aplicada_el                |
++------------------+-------------+-------------------------------------------------------------------------------------------------------------------+----------+----------------------------+
+|                1 |           3 | Dirección: Av. Las Américas # 22-10, Duitama → Calle 30 # 12-40, Duitama | Salario: $2.300.000 → $2.500.000       | aplicada | 2026-12-07 14:43:18.232794 |
+|                2 |           5 | Celular: 3101110005 → 3157778899                                                                                  | aplicada | 2026-12-07 14:44:45.017343 |
++------------------+-------------+-------------------------------------------------------------------------------------------------------------------+----------+----------------------------+
+
+Descuentos por nómina de 2026-12:
++---------+-------------+-------------+--------------+----------+-----------+
+| periodo | id_empleado | prestamo_id | numero_cuota | concepto | valor     |
++---------+-------------+-------------+--------------+----------+-----------+
+| 2026-12 |           4 |        NULL |         NULL | aporte   | 475000.00 |
+| 2026-12 |           6 |        NULL |         NULL | aporte   | 240000.00 |
+| 2026-12 |           6 |           4 |            1 | cuota    | 116288.00 |
+| 2026-12 |           3 |        NULL |         NULL | aporte   | 115000.00 |
+| 2026-12 |           5 |        NULL |         NULL | aporte   | 205000.00 |
+| 2026-12 |           5 |           3 |            1 | cuota    | 220220.00 |
+| 2026-12 |           1 |        NULL |         NULL | aporte   | 310000.00 |
+| 2026-12 |           1 |           1 |            3 | cuota    |  93402.00 |
+| 2026-12 |           2 |        NULL |         NULL | aporte   | 270000.00 |
+| 2026-12 |           2 |           2 |            2 | cuota    | 105315.00 |
++---------+-------------+-------------+--------------+----------+-----------+

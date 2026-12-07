@@ -1,0 +1,20 @@
+Evidencia del flujo OTP (envío por WhatsApp SIMULADO, permitido por el taller, sección 7).
+Extracto del log de la aplicación con el perfil MySQL, el 2026-12-07.
+Cada línea [WhatsApp simulado] es un mensaje enviado; luego se ve en la tabla firma (firmas-bd.txt).
+
+2026-12-07T14:42:20.749-05:00  INFO 2600 [main] FemApplication: No active profile set, falling back to 1 default profile: "mysql"
+2026-12-07T14:42:24.194-05:00  INFO 2600 [main] WhatsAppServicio: Envío por WhatsApp en modo: simulado
+2026-12-07T14:42:24.625-05:00  INFO 2600 [main] FemApplication: Started FemApplication in 4.191 seconds (process running for 4.455)
+2026-12-07T14:42:39.888-05:00  INFO 2600 [nio-8091-exec-9] WhatsAppServicio: [WhatsApp simulado] para 3101110006: FEM: su codigo para firmar el prestamo #4 es 193624. Vence en 10 minutos. No lo comparta.
+2026-12-07T14:42:41.990-05:00  INFO 2600 [nio-8091-exec-1] WhatsAppServicio: [WhatsApp simulado] para 3101110004: FEM: su codigo para firmar el prestamo #4 es 240232. Vence en 10 minutos. No lo comparta.
+2026-12-07T14:43:13.721-05:00  INFO 2600 [nio-8091-exec-9] WhatsAppServicio: [WhatsApp simulado] para 3101110003: FEM: su codigo para firmar la actualizacion de datos #1 es 933182. Vence en 10 minutos. No lo comparta.
+2026-12-07T14:44:23.815-05:00  INFO 2600 [nio-8091-exec-8] WhatsAppServicio: [WhatsApp simulado] para 3101110003: FEM: su codigo para firmar el prestamo #5 es 284545. Vence en 10 minutos. No lo comparta.
+2026-12-07T14:44:26.872-05:00  INFO 2600 [nio-8091-exec-1] WhatsAppServicio: [WhatsApp simulado] para 3101110004: FEM: su codigo para firmar el prestamo #5 es 813036. Vence en 10 minutos. No lo comparta.
+2026-12-07T14:44:41.922-05:00  INFO 2600 [io-8091-exec-10] WhatsAppServicio: [WhatsApp simulado] para 3101110005: FEM: su codigo para firmar la actualizacion de datos #2 es 406721. Vence en 10 minutos. No lo comparta.
+
+---- Segunda ejecución: 3 códigos incorrectos para la firma del gerente del préstamo #5 (RN-11) ----
+Respuestas de la aplicación:
+  intento 1: Código incorrecto. Le quedan 2 intentos
+  intento 2: Código incorrecto. Le queda 1 intento
+  intento 3: Código incorrecto. Se completaron 3 intentos fallidos: se envió un código nuevo al celular ******0004
+2026-12-07T14:45:24.596-05:00  INFO 14660 [nio-8091-exec-7] WhatsAppServicio: [WhatsApp simulado] para 3101110004: FEM: su codigo para firmar el prestamo #5 es 965809. Vence en 10 minutos. No lo comparta.
