@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -21,11 +22,14 @@ import java.util.List;
 /**
  * Envío de mensajes por WhatsApp (RF-14, RF-18, RF-19).
  *
- * Dos modos (propiedad fem.whatsapp.modo):
+ * Tres modos (propiedad fem.whatsapp.modo, variable WHATSAPP_MODO):
  *  - "simulado" (por defecto): el mensaje se escribe en el log y en la bandeja /whatsapp.
  *    El taller lo permite: lo que se evalúa es el flujo del código, no el proveedor.
- *  - "callmebot": además se envía de verdad con la API gratuita de CallMeBot.
- *    La clave (CALLMEBOT_APIKEY) se lee de una variable de entorno o de secretos.properties.
+ *  - "twilio": se envía de verdad con Twilio (sandbox de WhatsApp). Credenciales en
+ *    TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN y TWILIO_FROM.
+ *  - "callmebot": se envía de verdad con la API gratuita de CallMeBot (CALLMEBOT_APIKEY).
+ *
+ * Las credenciales se leen de variables de entorno o de secretos.properties: nunca van en el código.
  */
 @Service
 public class WhatsAppServicio {
@@ -38,23 +42,41 @@ public class WhatsAppServicio {
                           String detalle) { }
 
     private final String modo;
-    private final String apiKey;
     private final String indicativo;
+    private final String callMeBotApiKey;
+    private final String twilioSid;
+    private final String twilioToken;
+    private final String twilioFrom;
+    private final String twilioUrl;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final LinkedList<Mensaje> bandeja = new LinkedList<>();
 
     public WhatsAppServicio(@Value("${fem.whatsapp.modo:simulado}") String modo,
-                            @Value("${fem.whatsapp.callmebot.apikey:}") String apiKey,
-                            @Value("${fem.whatsapp.indicativo:57}") String indicativo) {
-        this.modo = modo == null ? "simulado" : modo.trim().toLowerCase();
-        this.apiKey = apiKey == null ? "" : apiKey.trim();
+                            @Value("${fem.whatsapp.indicativo:57}") String indicativo,
+                            @Value("${fem.whatsapp.callmebot.apikey:}") String callMeBotApiKey,
+                            @Value("${fem.whatsapp.twilio.account-sid:}") String twilioSid,
+                            @Value("${fem.whatsapp.twilio.auth-token:}") String twilioToken,
+                            @Value("${fem.whatsapp.twilio.from:whatsapp:+14155238886}") String twilioFrom,
+                            @Value("${fem.whatsapp.twilio.url:https://api.twilio.com}") String twilioUrl) {
+        this.modo = modo == null || modo.isBlank() ? "simulado" : modo.trim().toLowerCase();
         this.indicativo = indicativo;
-        if (isReal() && this.apiKey.isEmpty())
-            log.warn("fem.whatsapp.modo=callmebot pero no hay CALLMEBOT_APIKEY: los mensajes no se podrán enviar");
+        this.callMeBotApiKey = limpio(callMeBotApiKey);
+        this.twilioSid = limpio(twilioSid);
+        this.twilioToken = limpio(twilioToken);
+        this.twilioFrom = limpio(twilioFrom);
+        this.twilioUrl = limpio(twilioUrl).replaceAll("/+$", "");
+
+        if ("callmebot".equals(this.modo) && this.callMeBotApiKey.isEmpty())
+            log.warn("WHATSAPP_MODO=callmebot pero falta CALLMEBOT_APIKEY: los mensajes no se podrán enviar");
+        if ("twilio".equals(this.modo) && (this.twilioSid.isEmpty() || this.twilioToken.isEmpty()))
+            log.warn("WHATSAPP_MODO=twilio pero faltan TWILIO_ACCOUNT_SID o TWILIO_AUTH_TOKEN: los mensajes no se podrán enviar");
+        if (!List.of("simulado", "twilio", "callmebot").contains(this.modo))
+            log.warn("Modo de WhatsApp desconocido '{}': se usará el envío simulado", this.modo);
         log.info("Envío por WhatsApp en modo: {}", this.modo);
     }
 
-    public boolean isReal() { return "callmebot".equals(modo); }
+    /** true si los mensajes salen de verdad (Twilio o CallMeBot). */
+    public boolean isReal() { return "twilio".equals(modo) || "callmebot".equals(modo); }
 
     public String getModo() { return modo; }
 
@@ -66,7 +88,11 @@ public class WhatsAppServicio {
         log.info("[WhatsApp {}] para {}: {}", modo, celular, texto);
         boolean ok = true;
         String detalle = "Simulado: el código se muestra en el log y en esta bandeja";
-        if (isReal()) {
+        if ("twilio".equals(modo)) {
+            String error = enviarTwilio(celular, texto);
+            ok = error == null;
+            detalle = ok ? "Enviado con Twilio" : "Falló el envío con Twilio: " + error;
+        } else if ("callmebot".equals(modo)) {
             ok = enviarCallMeBot(celular, texto);
             detalle = ok ? "Enviado con CallMeBot" : "Falló el envío con CallMeBot (ver el log)";
         }
@@ -85,14 +111,54 @@ public class WhatsAppServicio {
         }
     }
 
+    /** Número en formato internacional: 3101110001 -> +573101110001. */
+    private String internacional(String celular) {
+        String n = celular == null ? "" : celular.replaceAll("[^0-9]", "");
+        return "+" + (n.startsWith(indicativo) && n.length() > 10 ? n : indicativo + n);
+    }
+
+    /**
+     * Twilio: POST {url}/2010-04-01/Accounts/{SID}/Messages.json con autenticación básica
+     * (SID:token) y los campos From, To y Body. Devuelve null si salió bien o el error.
+     */
+    private String enviarTwilio(String celular, String texto) {
+        if (twilioSid.isEmpty() || twilioToken.isEmpty()) return "faltan TWILIO_ACCOUNT_SID o TWILIO_AUTH_TOKEN";
+        try {
+            String from = twilioFrom.startsWith("whatsapp:") ? twilioFrom : "whatsapp:" + twilioFrom;
+            String cuerpo = "From=" + URLEncoder.encode(from, StandardCharsets.UTF_8)
+                    + "&To=" + URLEncoder.encode("whatsapp:" + internacional(celular), StandardCharsets.UTF_8)
+                    + "&Body=" + URLEncoder.encode(texto, StandardCharsets.UTF_8);
+            String credenciales = Base64.getEncoder()
+                    .encodeToString((twilioSid + ":" + twilioToken).getBytes(StandardCharsets.UTF_8));
+            HttpRequest req = HttpRequest.newBuilder(URI.create(twilioUrl + "/2010-04-01/Accounts/"
+                            + URLEncoder.encode(twilioSid, StandardCharsets.UTF_8) + "/Messages.json"))
+                    .timeout(Duration.ofSeconds(20))
+                    .header("Authorization", "Basic " + credenciales)
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString(cuerpo))
+                    .build();
+            HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() / 100 != 2) {
+                log.warn("Twilio respondió {}: {}", resp.statusCode(), resp.body());
+                String msg = resp.body() == null ? "" : resp.body().replaceAll("(?s).*\"message\"\\s*:\\s*\"([^\"]*)\".*", "$1");
+                return "HTTP " + resp.statusCode() + (msg.length() < 300 ? " - " + msg : "");
+            }
+            return null;
+        } catch (Exception e) {
+            log.warn("No se pudo enviar el WhatsApp con Twilio: {}", e.getMessage());
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+            return e.getClass().getSimpleName();
+        }
+    }
+
     private boolean enviarCallMeBot(String celular, String texto) {
-        if (apiKey.isEmpty()) return false;
+        if (callMeBotApiKey.isEmpty()) return false;
         try {
             // Los parámetros se codifican (URLEncoder): nunca se pega texto sin escapar en la URL
             String url = "https://api.callmebot.com/whatsapp.php"
-                    + "?phone=" + URLEncoder.encode(indicativo + celular, StandardCharsets.UTF_8)
+                    + "?phone=" + URLEncoder.encode(internacional(celular), StandardCharsets.UTF_8)
                     + "&text=" + URLEncoder.encode(texto, StandardCharsets.UTF_8)
-                    + "&apikey=" + URLEncoder.encode(apiKey, StandardCharsets.UTF_8);
+                    + "&apikey=" + URLEncoder.encode(callMeBotApiKey, StandardCharsets.UTF_8);
             HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20)).GET().build();
             HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
             if (resp.statusCode() / 100 != 2) {
@@ -106,4 +172,6 @@ public class WhatsAppServicio {
             return false;
         }
     }
+
+    private static String limpio(String s) { return s == null ? "" : s.trim(); }
 }
