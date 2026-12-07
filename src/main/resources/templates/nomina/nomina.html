@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Nómina')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="titulo-pagina">
+        <h1>Descuentos por nómina</h1>
+        <p class="sub">Aporte al fondo + cuota de los préstamos aprobados con las dos firmas y marcados para nómina</p>
+    </div>
+
+    <div class="rejilla rejilla-3-1 mb">
+        <section class="tarjeta" aria-labelledby="gen-titulo">
+            <div class="tarjeta-titulo"><h2 id="gen-titulo">Generar un período</h2></div>
+            <form th:action="@{/nomina/generar}" method="post" class="acciones"
+                  onsubmit="return confirm('¿Generar la nómina de este período? Se abonan los aportes y se pagan las cuotas. No se puede deshacer.')">
+                <div class="campo">
+                    <label for="periodo">Período (año-mes)</label>
+                    <input id="periodo" name="periodo" type="month" th:value="${sugerido}" th:max="${mesActual}" required>
+                </div>
+                <button class="btn" type="submit">Generar descuentos</button>
+            </form>
+            <p class="suave mt">Cada período se genera una sola vez. Los préstamos solicitados o sin las dos firmas no se descuentan.</p>
+        </section>
+        <section class="tarjeta" aria-labelledby="per-titulo">
+            <div class="tarjeta-titulo"><h2 id="per-titulo">Períodos generados</h2></div>
+            <p th:if="${#lists.isEmpty(periodos)}" class="apagado">Todavía no se ha generado ninguno.</p>
+            <div class="acciones">
+                <a th:each="p : ${periodos}" th:href="@{/nomina(periodo=${p})}" th:text="${p}"
+                   class="btn btn-chico" th:classappend="${p == elegido} ? '' : 'btn-secundario'">2026-12</a>
+            </div>
+        </section>
+    </div>
+
+    <section class="tarjeta mb" th:if="${elegido}" aria-labelledby="rep-titulo">
+        <div class="tarjeta-titulo">
+            <h2 id="rep-titulo" th:text="'Descuentos de ' + ${elegido} + ' por empleado'">Descuentos</h2>
+            <span><span class="suave">Total recaudado</span>
+                <strong th:text="'$' + ${#numbers.formatDecimal(total, 1, 'POINT', 0, 'COMMA')}">$0</strong></span>
+        </div>
+        <div class="tabla-caja">
+            <table>
+                <thead><tr><th scope="col">Empleado</th><th scope="col" class="num">Aporte al fondo</th>
+                    <th scope="col" class="num">Cuotas de préstamos</th><th scope="col" class="num">Total descontado</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${porEmpleado}">
+                    <td><a th:href="@{/empleados/{id}(id=${f[0]})}" th:text="${f[1]}">Nombre</a></td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(f[2], 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(f[3], 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num"><strong th:text="'$' + ${#numbers.formatDecimal(f[4], 1, 'POINT', 0, 'COMMA')}">$0</strong></td>
+                </tr>
+                </tbody>
+                <tfoot><tr><th scope="row" colspan="3">Total recaudado en el período</th>
+                    <td class="num"><strong th:text="'$' + ${#numbers.formatDecimal(total, 1, 'POINT', 0, 'COMMA')}">$0</strong></td></tr></tfoot>
+            </table>
+        </div>
+    </section>
+
+    <section class="tarjeta" th:if="${elegido}" aria-labelledby="det-titulo">
+        <div class="tarjeta-titulo"><h2 id="det-titulo">Detalle de los descuentos</h2></div>
+        <div class="tabla-caja">
+            <table>
+                <thead><tr><th scope="col">Empleado</th><th scope="col">Concepto</th><th scope="col">Préstamo</th>
+                    <th scope="col" class="num">Valor</th><th scope="col">Generado</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${detalle}">
+                    <td th:text="${d.empleado.nombreCompleto}">Nombre</td>
+                    <td th:text="${d.concepto.etiqueta}">Concepto</td>
+                    <td><a th:if="${d.prestamo}" th:href="@{/prestamos/{id}(id=${d.prestamo.id})}"
+                           th:text="'#' + ${d.prestamo.id} + ' ' + ${d.prestamo.tipo.nombre} + ' · cuota ' + ${d.numeroCuota}">#1</a>
+                        <span th:unless="${d.prestamo}" class="apagado">—</span></td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(d.valor, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="tabular" th:text="${#temporals.format(d.generadoEl, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>
