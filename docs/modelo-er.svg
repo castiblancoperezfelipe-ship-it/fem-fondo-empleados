@@ -1,0 +1,366 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 1010" width="1360" height="1010" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1360" height="1010" fill="#ffffff"/>
+<text x="40" y="34" font-size="20" font-weight="600" fill="#1E1A1C">FEM · Modelo entidad-relación</text>
+<defs><marker id="m" markerWidth="8" markerHeight="8" refX="4" refY="4"><circle cx="4" cy="4" r="2.5" fill="#7564B5"/></marker></defs>
+<polyline points="300,110 360,110" fill="none" stroke="#7564B5" stroke-width="1.6" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="312" y="104" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">1</text>
+<text x="350" y="104" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">N</text>
+<polyline points="170,150 170,400" fill="none" stroke="#7564B5" stroke-width="1.6" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="180" y="166" font-size="12" font-weight="700" fill="#7564B5" text-anchor="start">1</text>
+<text x="180" y="394" font-size="12" font-weight="700" fill="#7564B5" text-anchor="start">N</text>
+<polyline points="640,110 720,110" fill="none" stroke="#7564B5" stroke-width="1.6" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="652" y="104" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">1</text>
+<text x="710" y="104" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">1</text>
+<polyline points="600,60 600,48 1190,48 1190,60" fill="none" stroke="#7564B5" stroke-width="1.6" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="592" y="58" font-size="12" font-weight="700" fill="#7564B5" text-anchor="end">1</text>
+<text x="1198" y="58" font-size="12" font-weight="700" fill="#7564B5" text-anchor="start">N</text>
+<polyline points="640,280 680,280 680,480 720,480" fill="none" stroke="#7564B5" stroke-width="1.6" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="652" y="274" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">1</text>
+<text x="708" y="474" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">N</text>
+<polyline points="500,310 500,420" fill="none" stroke="#7564B5" stroke-width="1.6" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="510" y="326" font-size="12" font-weight="700" fill="#7564B5" text-anchor="start">1</text>
+<text x="510" y="414" font-size="12" font-weight="700" fill="#7564B5" text-anchor="start">N</text>
+<polyline points="360,300 330,300 330,450 300,450" fill="none" stroke="#7564B5" stroke-width="1.6" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="350" y="294" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">1</text>
+<text x="312" y="444" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">N</text>
+<polyline points="1060,460 980,460" fill="none" stroke="#7564B5" stroke-width="1.6" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="1050" y="454" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">1</text>
+<text x="992" y="454" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">N</text>
+<polyline points="850,630 850,700" fill="none" stroke="#7564B5" stroke-width="1.6" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="860" y="646" font-size="12" font-weight="700" fill="#7564B5" text-anchor="start">1</text>
+<text x="860" y="694" font-size="12" font-weight="700" fill="#7564B5" text-anchor="start">N</text>
+<polyline points="720,560 620,560" fill="none" stroke="#7564B5" stroke-width="1.6" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="708" y="554" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">1</text>
+<text x="632" y="554" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">N</text>
+<polyline points="980,600 1020,600 1020,680 1060,680" fill="none" stroke="#7564B5" stroke-width="1.6" stroke-dasharray="6 4" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="992" y="594" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">1</text>
+<text x="1050" y="674" font-size="12" font-weight="700" fill="#7564B5" text-anchor="middle">N</text>
+<polyline points="170,730 170,975 1190,975 1190,850" fill="none" stroke="#7564B5" stroke-width="1.6" stroke-dasharray="6 4" marker-start="url(#m)" marker-end="url(#m)"/>
+<text x="180" y="746" font-size="12" font-weight="700" fill="#7564B5" text-anchor="start">1</text>
+<text x="1198" y="866" font-size="12" font-weight="700" fill="#7564B5" text-anchor="start">N</text>
+<text x="600" y="968" font-size="12" fill="#6B6470" text-anchor="middle">firma: relación polimórfica por doc_tipo + referencia_id (préstamo o actualización de datos), sin llave foránea</text>
+<rect x="40" y="60" width="260" height="90" rx="6" fill="#FFFFFF" stroke="#7564B5" stroke-width="1.4"/>
+<path d="M40 66 a6 6 0 0 1 6 -6 h248 a6 6 0 0 1 6 6 v24 h-260 z" fill="#7564B5"/>
+<text x="52" y="80" font-size="14" font-weight="600" fill="#FFFFFF">cargo</text>
+<text x="50" y="104" font-size="10" font-weight="700" fill="#B5476A">PK</text>
+<text x="76" y="104" font-size="12" fill="#1E1A1C" font-weight="600">id_cargo</text>
+<text x="290" y="104" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="41" y="110" width="258" height="20" fill="#F2F0F8"/>
+<text x="50" y="124" font-size="10" font-weight="700" fill="#8A6D1F">UQ</text>
+<text x="76" y="124" font-size="12" fill="#1E1A1C">nombre</text>
+<text x="290" y="124" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(50)</text>
+<text x="50" y="144" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="144" font-size="12" fill="#1E1A1C">salario</text>
+<text x="290" y="144" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="360" y="60" width="260" height="250" rx="6" fill="#FFFFFF" stroke="#7564B5" stroke-width="1.4"/>
+<path d="M360 66 a6 6 0 0 1 6 -6 h248 a6 6 0 0 1 6 6 v24 h-260 z" fill="#7564B5"/>
+<text x="372" y="80" font-size="14" font-weight="600" fill="#FFFFFF">empleado</text>
+<text x="370" y="104" font-size="10" font-weight="700" fill="#B5476A">PK</text>
+<text x="396" y="104" font-size="12" fill="#1E1A1C" font-weight="600">id_empleado</text>
+<text x="610" y="104" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="361" y="110" width="258" height="20" fill="#F2F0F8"/>
+<text x="370" y="124" font-size="10" font-weight="700" fill="#8A6D1F">UQ</text>
+<text x="396" y="124" font-size="12" fill="#1E1A1C">documento</text>
+<text x="610" y="124" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(15)</text>
+<text x="370" y="144" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="144" font-size="12" fill="#1E1A1C">nombres</text>
+<text x="610" y="144" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(60)</text>
+<rect x="361" y="150" width="258" height="20" fill="#F2F0F8"/>
+<text x="370" y="164" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="164" font-size="12" fill="#1E1A1C">apellidos</text>
+<text x="610" y="164" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(60)</text>
+<text x="370" y="184" font-size="10" font-weight="700" fill="#8A6D1F">UQ</text>
+<text x="396" y="184" font-size="12" fill="#1E1A1C">celular</text>
+<text x="610" y="184" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(15)</text>
+<rect x="361" y="190" width="258" height="20" fill="#F2F0F8"/>
+<text x="370" y="204" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="204" font-size="12" fill="#1E1A1C">correo</text>
+<text x="610" y="204" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(80)</text>
+<text x="370" y="224" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="224" font-size="12" fill="#1E1A1C">direccion</text>
+<text x="610" y="224" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(120)</text>
+<rect x="361" y="230" width="258" height="20" fill="#F2F0F8"/>
+<text x="370" y="244" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="244" font-size="12" fill="#1E1A1C">fecha_nacimiento</text>
+<text x="610" y="244" font-size="11" fill="#6B6470" text-anchor="end">DATE</text>
+<text x="370" y="264" font-size="10" font-weight="700" fill="#2E7D5B">FK</text>
+<text x="396" y="264" font-size="12" fill="#1E1A1C">cargo_id</text>
+<text x="610" y="264" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="361" y="270" width="258" height="20" fill="#F2F0F8"/>
+<text x="370" y="284" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="284" font-size="12" fill="#1E1A1C">salario</text>
+<text x="610" y="284" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<text x="370" y="304" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="304" font-size="12" fill="#1E1A1C">activo</text>
+<text x="610" y="304" font-size="11" fill="#6B6470" text-anchor="end">BOOLEAN</text>
+<rect x="720" y="60" width="260" height="130" rx="6" fill="#FFFFFF" stroke="#7564B5" stroke-width="1.4"/>
+<path d="M720 66 a6 6 0 0 1 6 -6 h248 a6 6 0 0 1 6 6 v24 h-260 z" fill="#7564B5"/>
+<text x="732" y="80" font-size="14" font-weight="600" fill="#FFFFFF">afiliacion</text>
+<text x="730" y="104" font-size="10" font-weight="700" fill="#B5476A">PK</text>
+<text x="756" y="104" font-size="12" fill="#1E1A1C" font-weight="600">id_afiliacion</text>
+<text x="970" y="104" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="721" y="110" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="124" font-size="10" font-weight="700" fill="#2E7D5B">FK</text>
+<text x="756" y="124" font-size="12" fill="#1E1A1C">id_empleado (UQ)</text>
+<text x="970" y="124" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<text x="730" y="144" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="144" font-size="12" fill="#1E1A1C">fecha_afiliacion</text>
+<text x="970" y="144" font-size="11" fill="#6B6470" text-anchor="end">DATE</text>
+<rect x="721" y="150" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="164" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="164" font-size="12" fill="#1E1A1C">aporte_mensual</text>
+<text x="970" y="164" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<text x="730" y="184" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="184" font-size="12" fill="#1E1A1C">saldo_ahorro</text>
+<text x="970" y="184" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(14,2)</text>
+<rect x="1060" y="60" width="260" height="130" rx="6" fill="#FFFFFF" stroke="#7564B5" stroke-width="1.4"/>
+<path d="M1060 66 a6 6 0 0 1 6 -6 h248 a6 6 0 0 1 6 6 v24 h-260 z" fill="#7564B5"/>
+<text x="1072" y="80" font-size="14" font-weight="600" fill="#FFFFFF">aportes</text>
+<text x="1070" y="104" font-size="10" font-weight="700" fill="#B5476A">PK</text>
+<text x="1096" y="104" font-size="12" fill="#1E1A1C" font-weight="600">id</text>
+<text x="1310" y="104" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="1061" y="110" width="258" height="20" fill="#F2F0F8"/>
+<text x="1070" y="124" font-size="10" font-weight="700" fill="#2E7D5B">FK</text>
+<text x="1096" y="124" font-size="12" fill="#1E1A1C">id_empleado</text>
+<text x="1310" y="124" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<text x="1070" y="144" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="144" font-size="12" fill="#1E1A1C">valor</text>
+<text x="1310" y="144" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="1061" y="150" width="258" height="20" fill="#F2F0F8"/>
+<text x="1070" y="164" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="164" font-size="12" fill="#1E1A1C">fecha</text>
+<text x="1310" y="164" font-size="11" fill="#6B6470" text-anchor="end">DATE</text>
+<text x="1070" y="184" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="184" font-size="12" fill="#1E1A1C">tipo</text>
+<text x="1310" y="184" font-size="11" fill="#6B6470" text-anchor="end">ENUM</text>
+<rect x="40" y="400" width="260" height="330" rx="6" fill="#FFFFFF" stroke="#7564B5" stroke-width="1.4"/>
+<path d="M40 406 a6 6 0 0 1 6 -6 h248 a6 6 0 0 1 6 6 v24 h-260 z" fill="#7564B5"/>
+<text x="52" y="420" font-size="14" font-weight="600" fill="#FFFFFF">actualizacion_datos</text>
+<text x="50" y="444" font-size="10" font-weight="700" fill="#B5476A">PK</text>
+<text x="76" y="444" font-size="12" fill="#1E1A1C" font-weight="600">id_actualizacion</text>
+<text x="290" y="444" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="41" y="450" width="258" height="20" fill="#F2F0F8"/>
+<text x="50" y="464" font-size="10" font-weight="700" fill="#2E7D5B">FK</text>
+<text x="76" y="464" font-size="12" fill="#1E1A1C">id_empleado</text>
+<text x="290" y="464" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<text x="50" y="484" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="484" font-size="12" fill="#1E1A1C">documento</text>
+<text x="290" y="484" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(15)</text>
+<rect x="41" y="490" width="258" height="20" fill="#F2F0F8"/>
+<text x="50" y="504" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="504" font-size="12" fill="#1E1A1C">nombres</text>
+<text x="290" y="504" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(60)</text>
+<text x="50" y="524" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="524" font-size="12" fill="#1E1A1C">apellidos</text>
+<text x="290" y="524" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(60)</text>
+<rect x="41" y="530" width="258" height="20" fill="#F2F0F8"/>
+<text x="50" y="544" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="544" font-size="12" fill="#1E1A1C">celular</text>
+<text x="290" y="544" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(15)</text>
+<text x="50" y="564" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="564" font-size="12" fill="#1E1A1C">correo</text>
+<text x="290" y="564" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(80)</text>
+<rect x="41" y="570" width="258" height="20" fill="#F2F0F8"/>
+<text x="50" y="584" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="584" font-size="12" fill="#1E1A1C">direccion</text>
+<text x="290" y="584" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(120)</text>
+<text x="50" y="604" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="604" font-size="12" fill="#1E1A1C">fecha_nacimiento</text>
+<text x="290" y="604" font-size="11" fill="#6B6470" text-anchor="end">DATE</text>
+<rect x="41" y="610" width="258" height="20" fill="#F2F0F8"/>
+<text x="50" y="624" font-size="10" font-weight="700" fill="#2E7D5B">FK</text>
+<text x="76" y="624" font-size="12" fill="#1E1A1C">cargo_id</text>
+<text x="290" y="624" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<text x="50" y="644" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="644" font-size="12" fill="#1E1A1C">salario</text>
+<text x="290" y="644" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="41" y="650" width="258" height="20" fill="#F2F0F8"/>
+<text x="50" y="664" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="664" font-size="12" fill="#1E1A1C">resumen_cambios</text>
+<text x="290" y="664" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(1000)</text>
+<text x="50" y="684" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="684" font-size="12" fill="#1E1A1C">estado</text>
+<text x="290" y="684" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(20)</text>
+<rect x="41" y="690" width="258" height="20" fill="#F2F0F8"/>
+<text x="50" y="704" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="704" font-size="12" fill="#1E1A1C">creada_el</text>
+<text x="290" y="704" font-size="11" fill="#6B6470" text-anchor="end">DATETIME</text>
+<text x="50" y="724" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="76" y="724" font-size="12" fill="#1E1A1C">aplicada_el</text>
+<text x="290" y="724" font-size="11" fill="#6B6470" text-anchor="end">DATETIME</text>
+<rect x="360" y="420" width="260" height="190" rx="6" fill="#FFFFFF" stroke="#7564B5" stroke-width="1.4"/>
+<path d="M360 426 a6 6 0 0 1 6 -6 h248 a6 6 0 0 1 6 6 v24 h-260 z" fill="#7564B5"/>
+<text x="372" y="440" font-size="14" font-weight="600" fill="#FFFFFF">descuento_nomina</text>
+<text x="370" y="464" font-size="10" font-weight="700" fill="#B5476A">PK</text>
+<text x="396" y="464" font-size="12" fill="#1E1A1C" font-weight="600">id_descuento</text>
+<text x="610" y="464" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="361" y="470" width="258" height="20" fill="#F2F0F8"/>
+<text x="370" y="484" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="484" font-size="12" fill="#1E1A1C">periodo</text>
+<text x="610" y="484" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(7)</text>
+<text x="370" y="504" font-size="10" font-weight="700" fill="#2E7D5B">FK</text>
+<text x="396" y="504" font-size="12" fill="#1E1A1C">id_empleado</text>
+<text x="610" y="504" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="361" y="510" width="258" height="20" fill="#F2F0F8"/>
+<text x="370" y="524" font-size="10" font-weight="700" fill="#2E7D5B">FK</text>
+<text x="396" y="524" font-size="12" fill="#1E1A1C">prestamo_id (opcional)</text>
+<text x="610" y="524" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<text x="370" y="544" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="544" font-size="12" fill="#1E1A1C">numero_cuota</text>
+<text x="610" y="544" font-size="11" fill="#6B6470" text-anchor="end">INT</text>
+<rect x="361" y="550" width="258" height="20" fill="#F2F0F8"/>
+<text x="370" y="564" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="564" font-size="12" fill="#1E1A1C">concepto</text>
+<text x="610" y="564" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(10)</text>
+<text x="370" y="584" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="584" font-size="12" fill="#1E1A1C">valor</text>
+<text x="610" y="584" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="361" y="590" width="258" height="20" fill="#F2F0F8"/>
+<text x="370" y="604" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="396" y="604" font-size="12" fill="#1E1A1C">generado_el</text>
+<text x="610" y="604" font-size="11" fill="#6B6470" text-anchor="end">DATETIME</text>
+<rect x="720" y="400" width="260" height="230" rx="6" fill="#FFFFFF" stroke="#7564B5" stroke-width="1.4"/>
+<path d="M720 406 a6 6 0 0 1 6 -6 h248 a6 6 0 0 1 6 6 v24 h-260 z" fill="#7564B5"/>
+<text x="732" y="420" font-size="14" font-weight="600" fill="#FFFFFF">prestamo</text>
+<text x="730" y="444" font-size="10" font-weight="700" fill="#B5476A">PK</text>
+<text x="756" y="444" font-size="12" fill="#1E1A1C" font-weight="600">id_prestamo</text>
+<text x="970" y="444" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="721" y="450" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="464" font-size="10" font-weight="700" fill="#2E7D5B">FK</text>
+<text x="756" y="464" font-size="12" fill="#1E1A1C">id_empleado</text>
+<text x="970" y="464" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<text x="730" y="484" font-size="10" font-weight="700" fill="#2E7D5B">FK</text>
+<text x="756" y="484" font-size="12" fill="#1E1A1C">id_tipo</text>
+<text x="970" y="484" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="721" y="490" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="504" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="504" font-size="12" fill="#1E1A1C">monto</text>
+<text x="970" y="504" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<text x="730" y="524" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="524" font-size="12" fill="#1E1A1C">plazo_meses</text>
+<text x="970" y="524" font-size="11" fill="#6B6470" text-anchor="end">INT</text>
+<rect x="721" y="530" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="544" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="544" font-size="12" fill="#1E1A1C">tasa</text>
+<text x="970" y="544" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(5,2)</text>
+<text x="730" y="564" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="564" font-size="12" fill="#1E1A1C">cuota_mensual</text>
+<text x="970" y="564" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="721" y="570" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="584" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="584" font-size="12" fill="#1E1A1C">descuenta_nomina</text>
+<text x="970" y="584" font-size="11" fill="#6B6470" text-anchor="end">BOOLEAN</text>
+<text x="730" y="604" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="604" font-size="12" fill="#1E1A1C">estado</text>
+<text x="970" y="604" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(15)</text>
+<rect x="721" y="610" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="624" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="624" font-size="12" fill="#1E1A1C">fecha_solicitud</text>
+<text x="970" y="624" font-size="11" fill="#6B6470" text-anchor="end">DATE</text>
+<rect x="1060" y="400" width="260" height="130" rx="6" fill="#FFFFFF" stroke="#7564B5" stroke-width="1.4"/>
+<path d="M1060 406 a6 6 0 0 1 6 -6 h248 a6 6 0 0 1 6 6 v24 h-260 z" fill="#7564B5"/>
+<text x="1072" y="420" font-size="14" font-weight="600" fill="#FFFFFF">tipo_prestamo</text>
+<text x="1070" y="444" font-size="10" font-weight="700" fill="#B5476A">PK</text>
+<text x="1096" y="444" font-size="12" fill="#1E1A1C" font-weight="600">id_tipo</text>
+<text x="1310" y="444" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="1061" y="450" width="258" height="20" fill="#F2F0F8"/>
+<text x="1070" y="464" font-size="10" font-weight="700" fill="#8A6D1F">UQ</text>
+<text x="1096" y="464" font-size="12" fill="#1E1A1C">nombre</text>
+<text x="1310" y="464" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(30)</text>
+<text x="1070" y="484" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="484" font-size="12" fill="#1E1A1C">monto_max</text>
+<text x="1310" y="484" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="1061" y="490" width="258" height="20" fill="#F2F0F8"/>
+<text x="1070" y="504" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="504" font-size="12" fill="#1E1A1C">plazo_max</text>
+<text x="1310" y="504" font-size="11" fill="#6B6470" text-anchor="end">INT</text>
+<text x="1070" y="524" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="524" font-size="12" fill="#1E1A1C">tasa</text>
+<text x="1310" y="524" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(5,2)</text>
+<rect x="720" y="700" width="260" height="230" rx="6" fill="#FFFFFF" stroke="#7564B5" stroke-width="1.4"/>
+<path d="M720 706 a6 6 0 0 1 6 -6 h248 a6 6 0 0 1 6 6 v24 h-260 z" fill="#7564B5"/>
+<text x="732" y="720" font-size="14" font-weight="600" fill="#FFFFFF">plan_pago</text>
+<text x="730" y="744" font-size="10" font-weight="700" fill="#B5476A">PK</text>
+<text x="756" y="744" font-size="12" fill="#1E1A1C" font-weight="600">id_plan</text>
+<text x="970" y="744" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="721" y="750" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="764" font-size="10" font-weight="700" fill="#2E7D5B">FK</text>
+<text x="756" y="764" font-size="12" fill="#1E1A1C">id_prestamo</text>
+<text x="970" y="764" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<text x="730" y="784" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="784" font-size="12" fill="#1E1A1C">numero</text>
+<text x="970" y="784" font-size="11" fill="#6B6470" text-anchor="end">INT</text>
+<rect x="721" y="790" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="804" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="804" font-size="12" fill="#1E1A1C">fecha_vencimiento</text>
+<text x="970" y="804" font-size="11" fill="#6B6470" text-anchor="end">DATE</text>
+<text x="730" y="824" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="824" font-size="12" fill="#1E1A1C">valor</text>
+<text x="970" y="824" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="721" y="830" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="844" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="844" font-size="12" fill="#1E1A1C">abono</text>
+<text x="970" y="844" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<text x="730" y="864" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="864" font-size="12" fill="#1E1A1C">interes</text>
+<text x="970" y="864" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="721" y="870" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="884" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="884" font-size="12" fill="#1E1A1C">saldo</text>
+<text x="970" y="884" font-size="11" fill="#6B6470" text-anchor="end">DECIMAL(12,2)</text>
+<text x="730" y="904" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="904" font-size="12" fill="#1E1A1C">pagada</text>
+<text x="970" y="904" font-size="11" fill="#6B6470" text-anchor="end">BOOLEAN</text>
+<rect x="721" y="910" width="258" height="20" fill="#F2F0F8"/>
+<text x="730" y="924" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="756" y="924" font-size="12" fill="#1E1A1C">fecha_pago</text>
+<text x="970" y="924" font-size="11" fill="#6B6470" text-anchor="end">DATE</text>
+<rect x="1060" y="600" width="260" height="250" rx="6" fill="#FFFFFF" stroke="#7564B5" stroke-width="1.4"/>
+<path d="M1060 606 a6 6 0 0 1 6 -6 h248 a6 6 0 0 1 6 6 v24 h-260 z" fill="#7564B5"/>
+<text x="1072" y="620" font-size="14" font-weight="600" fill="#FFFFFF">firma</text>
+<text x="1070" y="644" font-size="10" font-weight="700" fill="#B5476A">PK</text>
+<text x="1096" y="644" font-size="12" fill="#1E1A1C" font-weight="600">id_firma</text>
+<text x="1310" y="644" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="1061" y="650" width="258" height="20" fill="#F2F0F8"/>
+<text x="1070" y="664" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="664" font-size="12" fill="#1E1A1C">doc_tipo</text>
+<text x="1310" y="664" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(20)</text>
+<text x="1070" y="684" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="684" font-size="12" fill="#1E1A1C">referencia_id</text>
+<text x="1310" y="684" font-size="11" fill="#6B6470" text-anchor="end">BIGINT</text>
+<rect x="1061" y="690" width="258" height="20" fill="#F2F0F8"/>
+<text x="1070" y="704" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="704" font-size="12" fill="#1E1A1C">firmante</text>
+<text x="1310" y="704" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(15)</text>
+<text x="1070" y="724" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="724" font-size="12" fill="#1E1A1C">nombre_firmante</text>
+<text x="1310" y="724" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(125)</text>
+<rect x="1061" y="730" width="258" height="20" fill="#F2F0F8"/>
+<text x="1070" y="744" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="744" font-size="12" fill="#1E1A1C">celular</text>
+<text x="1310" y="744" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(15)</text>
+<text x="1070" y="764" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="764" font-size="12" fill="#1E1A1C">codigo_otp</text>
+<text x="1310" y="764" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(6)</text>
+<rect x="1061" y="770" width="258" height="20" fill="#F2F0F8"/>
+<text x="1070" y="784" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="784" font-size="12" fill="#1E1A1C">enviado_el</text>
+<text x="1310" y="784" font-size="11" fill="#6B6470" text-anchor="end">DATETIME</text>
+<text x="1070" y="804" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="804" font-size="12" fill="#1E1A1C">firmado_el</text>
+<text x="1310" y="804" font-size="11" fill="#6B6470" text-anchor="end">DATETIME</text>
+<rect x="1061" y="810" width="258" height="20" fill="#F2F0F8"/>
+<text x="1070" y="824" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="824" font-size="12" fill="#1E1A1C">intentos</text>
+<text x="1310" y="824" font-size="11" fill="#6B6470" text-anchor="end">INT</text>
+<text x="1070" y="844" font-size="10" font-weight="700" fill="#6B6470"></text>
+<text x="1096" y="844" font-size="12" fill="#1E1A1C">estado</text>
+<text x="1310" y="844" font-size="11" fill="#6B6470" text-anchor="end">VARCHAR(12)</text>
+<rect x="360" y="650" width="300" height="104" rx="6" fill="#FAF9FC" stroke="#DDD8E8"/>
+<text x="372" y="672" font-size="13" font-weight="600" fill="#1E1A1C">Convenciones</text>
+<text x="372" y="694" font-size="11" font-weight="700" fill="#B5476A">PK</text><text x="400" y="694" font-size="12" fill="#1E1A1C">llave primaria</text>
+<text x="372" y="712" font-size="11" font-weight="700" fill="#2E7D5B">FK</text><text x="400" y="712" font-size="12" fill="#1E1A1C">llave foránea</text>
+<text x="372" y="730" font-size="11" font-weight="700" fill="#8A6D1F">UQ</text><text x="400" y="730" font-size="12" fill="#1E1A1C">valor único (RN-01)</text>
+<line x1="530" y1="690" x2="570" y2="690" stroke="#7564B5" stroke-width="1.6"/><text x="576" y="694" font-size="12" fill="#1E1A1C">con FK</text>
+<line x1="530" y1="708" x2="570" y2="708" stroke="#7564B5" stroke-width="1.6" stroke-dasharray="6 4"/><text x="576" y="712" font-size="12" fill="#1E1A1C">polimórfica</text>
+</svg>
