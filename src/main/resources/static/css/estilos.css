@@ -393,9 +393,10 @@ td a, td .etiqueta { white-space: nowrap; }   /* nombres en una línea; la tabla
 .e-voluntario  { background: var(--rosa-suave);   color: #8C4A5A; }
 
 .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; vertical-align: 1px; }
-.p-LIBRE_INVERSION { background: var(--lila); }
-.p-EDUCACION       { background: var(--rosa); }
-.p-PRODUCTOS_RUBI  { background: #C9A86A; }
+.p-0 { background: var(--lila); }
+.p-1 { background: var(--rosa); }
+.p-2 { background: #C9A86A; }
+.p-3 { background: var(--salvia-texto); }
 
 /* ---------------------------------------------------------------------
    10. Filtros y chips
@@ -435,6 +436,7 @@ td a, td .etiqueta { white-space: nowrap; }   /* nombres en una línea; la tabla
 .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-5) var(--e-6); }
 .campo { display: flex; flex-direction: column; gap: 6px; }
 .campo.ancho { grid-column: 1 / -1; }
+.bloque-cuenta { margin-top: var(--e-6); }
 label, .etiqueta-grupo {
     font-size: 11px;
     font-weight: 500;

@@ -83,6 +83,12 @@ public class Empleado {
     @OrderBy("fechaSolicitud DESC")
     private List<Credito> creditos = new ArrayList<>();
 
+    /** 1 empleado -> 1 afiliación (null si no se ha afiliado al fondo). */
+    @OneToOne(mappedBy = "empleado")
+    private Afiliacion afiliacion;
+
+    public boolean isAfiliado() { return afiliacion != null; }
+
     public Empleado() { }
 
     public Empleado(String documento, String nombres, String apellidos, String celular, String correo,
@@ -133,4 +139,6 @@ public class Empleado {
     public void setAportes(List<Aporte> aportes) { this.aportes = aportes; }
     public List<Credito> getCreditos() { return creditos; }
     public void setCreditos(List<Credito> creditos) { this.creditos = creditos; }
+    public Afiliacion getAfiliacion() { return afiliacion; }
+    public void setAfiliacion(Afiliacion afiliacion) { this.afiliacion = afiliacion; }
 }

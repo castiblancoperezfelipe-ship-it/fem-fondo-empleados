@@ -28,13 +28,13 @@
                 <form th:unless="${a.activo}" class="en-linea" th:action="@{/empleados/{id}/reactivar(id=${a.id})}" method="post">
                     <button class="btn btn-secundario" type="submit">Reactivar</button>
                 </form>
-                <a th:if="${a.activo}" th:href="@{/creditos/nuevo(empleadoId=${a.id})}" class="btn">Solicitar préstamo</a>
+                <a th:if="${a.activo and a.afiliado}" th:href="@{/creditos/nuevo(empleadoId=${a.id})}" class="btn">Solicitar préstamo</a>
             </div>
         </div>
 
         <section class="rejilla rejilla-4" aria-label="Resumen del empleado">
             <div class="tarjeta kpi">
-                <p class="dato-etiqueta">Total ahorrado</p>
+                <p class="dato-etiqueta">Saldo de ahorro</p>
                 <p class="dato-valor acento" th:text="'$' + ${#numbers.formatDecimal(totalAhorrado, 1, 'POINT', 0, 'COMMA')}">$0</p>
                 <p class="dato-nota" th:text="${#lists.size(a.aportes)} + ' aportes'">0 aportes</p>
             </div>
@@ -54,6 +54,59 @@
                 <p class="dato-nota" th:text="${T(java.time.Period).between(a.fechaNacimiento, #temporals.createToday()).years} + ' años'">años</p>
             </div>
         </section>
+
+        <!-- RF-05: afiliación al fondo / RF-07: estado de cuenta -->
+        <section class="tarjeta bloque-cuenta" th:unless="${a.afiliado}" aria-labelledby="afiliar-titulo">
+            <div class="tarjeta-titulo"><h2 id="afiliar-titulo">Afiliación al fondo</h2></div>
+            <p class="suave" th:if="${a.activo}">Este empleado todavía no está afiliado. Sin afiliación no puede hacer aportes ni pedir préstamos.</p>
+            <p class="suave" th:unless="${a.activo}">El empleado está inactivo; para afiliarlo primero hay que reactivarlo.</p>
+            <form th:if="${a.activo}" th:action="@{/empleados/{id}/afiliar(id=${a.id})}" method="post" class="campos">
+                <div class="campo">
+                    <label for="fechaAfiliacion">Fecha de afiliación *</label>
+                    <input id="fechaAfiliacion" name="fechaAfiliacion" type="date" th:value="${#temporals.createToday()}" th:max="${#temporals.createToday()}" required>
+                </div>
+                <div class="campo">
+                    <label for="aporteMensual">Aporte mensual *</label>
+                    <div class="con-prefijo">
+                        <span aria-hidden="true">$</span>
+                        <input id="aporteMensual" name="aporteMensual" type="number" min="1000" step="1000" inputmode="numeric" required
+                               th:value="${#numbers.formatDecimal(a.salario * 0.05, 1, 0)}">
+                    </div>
+                    <span class="ayuda">Se propone el 5% del salario</span>
+                </div>
+                <div class="pie-form campo ancho"><button class="btn" type="submit">Afiliar al fondo</button></div>
+            </form>
+        </section>
+
+        <section class="tarjeta bloque-cuenta" th:if="${a.afiliado}" aria-labelledby="cuenta-titulo">
+            <div class="tarjeta-titulo"><h2 id="cuenta-titulo">Estado de cuenta</h2></div>
+            <div class="rejilla rejilla-4">
+                <div>
+                    <p class="dato-etiqueta">Afiliado desde</p>
+                    <p class="dato-nota" th:text="${#temporals.format(a.afiliacion.fechaAfiliacion, 'dd/MM/yyyy')}">fecha</p>
+                </div>
+                <div>
+                    <p class="dato-etiqueta">Aporte mensual</p>
+                    <form th:action="@{/empleados/{id}/aporte-mensual(id=${a.id})}" method="post" class="en-linea">
+                        <label for="nuevoAporte" class="oculto">Aporte mensual</label>
+                        <div class="con-prefijo">
+                            <span aria-hidden="true">$</span>
+                            <input id="nuevoAporte" name="aporteMensual" type="number" min="1000" step="1000" inputmode="numeric"
+                                   th:value="${#numbers.formatDecimal(a.afiliacion.aporteMensual, 1, 0)}" required>
+                        </div>
+                        <button class="btn btn-secundario mt" type="submit">Cambiar</button>
+                    </form>
+                </div>
+                <div>
+                    <p class="dato-etiqueta">Préstamos vigentes</p>
+                    <p class="dato-nota" th:text="${vigentes.size()} + ' · cuota total $' + ${#numbers.formatDecimal(cuotaVigente, 1, 'POINT', 0, 'COMMA')}">0</p>
+                </div>
+                <div>
+                    <p class="dato-etiqueta">Saldo por pagar</p>
+                    <p class="dato-nota" th:text="'$' + ${#numbers.formatDecimal(deudaVigente, 1, 'POINT', 0, 'COMMA')}">$0</p>
+                </div>
+            </div>
+        </section>
     </div>
 
     <section class="seccion-nude">
@@ -62,7 +115,7 @@
                 <div class="tarjeta">
                     <div class="tarjeta-titulo">
                         <h2>Aportes</h2>
-                        <a th:if="${a.activo}" th:href="@{/aportes(empleadoId=${a.id})}">Registrar aporte &rarr;</a>
+                        <a th:if="${a.activo and a.afiliado}" th:href="@{/aportes(empleadoId=${a.id})}">Registrar aporte &rarr;</a>
                     </div>
                     <div class="tabla-caja lista-corta">
                         <table>
@@ -83,15 +136,15 @@
                 <div class="tarjeta">
                     <div class="tarjeta-titulo">
                         <h2>Préstamos</h2>
-                        <a th:if="${a.activo}" th:href="@{/creditos/nuevo(empleadoId=${a.id})}">Solicitar &rarr;</a>
+                        <a th:if="${a.activo and a.afiliado}" th:href="@{/creditos/nuevo(empleadoId=${a.id})}">Solicitar &rarr;</a>
                     </div>
                     <div class="tabla-caja">
                         <table>
-                            <thead><tr><th scope="col">#</th><th scope="col">Línea</th><th scope="col">Estado</th><th scope="col" class="num">Monto</th></tr></thead>
+                            <thead><tr><th scope="col">#</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col" class="num">Monto</th></tr></thead>
                             <tbody>
                             <tr th:each="c : ${a.creditos}">
                                 <td><a th:href="@{/creditos/{id}(id=${c.id})}" th:text="'#' + ${c.id}">1</a></td>
-                                <td th:text="${c.linea.etiqueta}">Línea</td>
+                                <td th:text="${c.tipo.nombre}">Tipo</td>
                                 <td><span class="etiqueta" th:classappend="'e-' + ${c.estado}" th:text="${c.estado.etiqueta}">Estado</span></td>
                                 <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.monto, 1, 'POINT', 0, 'COMMA')}">$0</td>
                             </tr>

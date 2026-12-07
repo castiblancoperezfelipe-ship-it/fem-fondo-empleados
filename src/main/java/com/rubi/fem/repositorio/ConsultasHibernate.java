@@ -34,19 +34,19 @@ public class ConsultasHibernate {
         return valor != null ? valor : BigDecimal.ZERO;   // SUM devuelve null si no hay filas
     }
 
-    /** Total ahorrado en el fondo (suma de todos los aportes). */
+    /** Total ahorrado en el fondo (suma de los saldos de ahorro de los afiliados). */
     public BigDecimal totalAhorrado() {
         return cero(session()
-                .createQuery("SELECT SUM(a.valor) FROM Aporte a", BigDecimal.class)
+                .createQuery("SELECT SUM(af.saldoAhorro) FROM Afiliacion af", BigDecimal.class)
                 .getSingleResult());
     }
 
-    /** Total ahorrado por un empleado. Usa un parámetro con nombre (:id). */
+    /** Saldo de ahorro de un empleado (0 si no está afiliado). Usa un parámetro con nombre (:id). */
     public BigDecimal totalAhorradoPor(Long empleadoId) {
         return cero(session()
-                .createQuery("SELECT SUM(a.valor) FROM Aporte a WHERE a.empleado.id = :id", BigDecimal.class)
+                .createQuery("SELECT af.saldoAhorro FROM Afiliacion af WHERE af.empleado.id = :id", BigDecimal.class)
                 .setParameter("id", empleadoId)
-                .getSingleResult());
+                .uniqueResultOptional().orElse(null));
     }
 
     /**
@@ -102,14 +102,14 @@ public class ConsultasHibernate {
                 .getResultList();
     }
 
-    /** Cartera por línea de crédito: cantidad y monto de créditos aprobados. */
-    public List<Object[]> carteraPorLinea() {
+    /** Cartera por tipo de préstamo: cantidad y monto de créditos aprobados. */
+    public List<Object[]> carteraPorTipo() {
         return session()
                 .createQuery("""
-                        SELECT c.linea, COUNT(c), SUM(c.monto)
+                        SELECT c.tipo.nombre, COUNT(c), SUM(c.monto)
                         FROM Credito c
                         WHERE c.estado = :estado
-                        GROUP BY c.linea
+                        GROUP BY c.tipo.nombre
                         ORDER BY SUM(c.monto) DESC
                         """, Object[].class)
                 .setParameter("estado", EstadoCredito.APROBADO)

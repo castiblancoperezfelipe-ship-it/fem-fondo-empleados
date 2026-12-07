@@ -43,6 +43,7 @@
                     <a class="producto-nombre" th:href="@{/empleados/{id}(id=${a.id})}" th:text="${a.nombreCompleto}">Nombre</a>
                     <p class="producto-dato" th:text="${a.cargo.nombre}">Cargo</p>
                     <p class="producto-dato tabular" th:text="'C.C. ' + ${a.documento}">C.C.</p>
+                    <p class="producto-dato" th:text="${a.afiliado} ? 'Afiliado al fondo' : 'No afiliado'">Afiliado</p>
                     <span class="etiqueta" th:classappend="${a.activo} ? 'e-activo' : 'e-inactivo'"
                           th:text="${a.activo} ? 'Activo' : 'Inactivo'">Activo</span>
                 </div>

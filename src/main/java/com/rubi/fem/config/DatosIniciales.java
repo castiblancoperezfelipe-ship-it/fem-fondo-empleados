@@ -1,10 +1,12 @@
 package com.rubi.fem.config;
 
 import com.rubi.fem.modelo.*;
+import com.rubi.fem.repositorio.AfiliacionRepositorio;
 import com.rubi.fem.repositorio.AporteRepositorio;
 import com.rubi.fem.repositorio.CargoRepositorio;
 import com.rubi.fem.repositorio.CreditoRepositorio;
 import com.rubi.fem.repositorio.EmpleadoRepositorio;
+import com.rubi.fem.repositorio.TipoPrestamoRepositorio;
 import com.rubi.fem.servicio.CreditoServicio;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -16,7 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Datos de prueba (TAREA 2 del taller): cargos y 7 empleados.
+ * Datos de prueba (TAREA 2 del taller): tipos de préstamo, cargos, 7 empleados
+ * (6 afiliados al fondo y 1 sin afiliar, para probar RN-02), aportes y préstamos.
  * Solo se cargan la primera vez, cuando la tabla de empleados está vacía.
  * Los celulares son ficticios; cambien uno por el propio para probar el envío por WhatsApp.
  */
@@ -27,19 +30,30 @@ public class DatosIniciales implements CommandLineRunner {
     private final EmpleadoRepositorio empleados;
     private final AporteRepositorio aportes;
     private final CreditoRepositorio creditos;
+    private final TipoPrestamoRepositorio tipos;
+    private final AfiliacionRepositorio afiliaciones;
 
     public DatosIniciales(CargoRepositorio cargos, EmpleadoRepositorio empleados,
-                          AporteRepositorio aportes, CreditoRepositorio creditos) {
+                          AporteRepositorio aportes, CreditoRepositorio creditos,
+                          TipoPrestamoRepositorio tipos, AfiliacionRepositorio afiliaciones) {
         this.cargos = cargos;
         this.empleados = empleados;
         this.aportes = aportes;
         this.creditos = creditos;
+        this.tipos = tipos;
+        this.afiliaciones = afiliaciones;
     }
 
     @Override
     @Transactional
     public void run(String... args) {
         if (empleados.count() > 0) return;
+
+        // Tipos de préstamo del script del taller (RF-08)
+        TipoPrestamo vehiculo  = tipos.save(new TipoPrestamo("Vehiculo",  new BigDecimal("80000000"), 60, new BigDecimal("1.20")));
+        TipoPrestamo libre     = tipos.save(new TipoPrestamo("Libre",     new BigDecimal("20000000"), 36, new BigDecimal("1.80")));
+        TipoPrestamo educativo = tipos.save(new TipoPrestamo("Educativo", new BigDecimal("15000000"), 48, new BigDecimal("0.90")));
+        TipoPrestamo libranza  = tipos.save(new TipoPrestamo("Libranza",  new BigDecimal("10000000"), 24, new BigDecimal("1.50")));
 
         Cargo gerente    = cargos.save(new Cargo("Gerente del fondo", new BigDecimal("9500000")));
         Cargo desarrollo = cargos.save(new Cargo("Desarrollador de software", new BigDecimal("6200000")));
@@ -66,36 +80,43 @@ public class DatosIniciales implements CommandLineRunner {
                     null, LocalDate.of(2000, 4, 14), soporte, new BigDecimal("3900000"))
         ));
 
-        // 6 meses de ahorro obligatorio (5% del salario) + algunos voluntarios
+        // Los 6 primeros se afilian hace 6 meses con un aporte mensual del 5% del salario.
+        // Julián (el último) queda sin afiliar.
         List<Aporte> movimientos = new ArrayList<>();
-        for (Empleado e : lista) {
-            BigDecimal obligatorio = e.getSalario().multiply(new BigDecimal("0.05"));
+        for (Empleado e : lista.subList(0, 6)) {
+            BigDecimal aporteMensual = e.getSalario().multiply(new BigDecimal("0.05")).setScale(0);
+            Afiliacion af = new Afiliacion(e, hoy.minusMonths(6).withDayOfMonth(1), aporteMensual);
             for (int m = 5; m >= 0; m--) {
                 LocalDate fecha = hoy.minusMonths(m).withDayOfMonth(5);
                 if (fecha.isAfter(hoy)) fecha = hoy;          // nunca aportes con fecha futura
-                movimientos.add(new Aporte(e, obligatorio, fecha, TipoAporte.AHORRO_OBLIGATORIO));
+                movimientos.add(new Aporte(e, aporteMensual, fecha, TipoAporte.AHORRO_OBLIGATORIO));
+                af.abonar(aporteMensual);                     // el saldo es la suma de sus aportes
             }
+            afiliaciones.save(af);
+            e.setAfiliacion(af);
         }
         movimientos.add(new Aporte(lista.get(0), new BigDecimal("150000"), hoy.minusMonths(1), TipoAporte.AHORRO_VOLUNTARIO));
+        lista.get(0).getAfiliacion().abonar(new BigDecimal("150000"));
         movimientos.add(new Aporte(lista.get(3), new BigDecimal("400000"), hoy.minusMonths(2), TipoAporte.AHORRO_VOLUNTARIO));
+        lista.get(3).getAfiliacion().abonar(new BigDecimal("400000"));
         aportes.saveAll(movimientos);
 
-        creditos.save(credito(lista.get(0), "1000000", 12, LineaCredito.LIBRE_INVERSION,
+        creditos.save(credito(lista.get(0), "1000000", 12, libre,
                 EstadoCredito.APROBADO, hoy.minusMonths(3), 2));
-        creditos.save(credito(lista.get(1), "600000", 6, LineaCredito.PRODUCTOS_RUBI,
+        creditos.save(credito(lista.get(1), "600000", 6, libranza,
                 EstadoCredito.APROBADO, hoy.minusMonths(2), 1));
-        creditos.save(credito(lista.get(3), "2500000", 24, LineaCredito.EDUCACION,
+        creditos.save(credito(lista.get(3), "2500000", 24, educativo,
                 EstadoCredito.SOLICITADO, hoy, 0));
     }
 
-    private Credito credito(Empleado e, String monto, int plazo, LineaCredito linea,
+    private Credito credito(Empleado e, String monto, int plazo, TipoPrestamo tipo,
                             EstadoCredito estado, LocalDate fecha, int cuotasPagadas) {
         Credito c = new Credito();
         c.setEmpleado(e);
         c.setMonto(new BigDecimal(monto));
         c.setPlazoMeses(plazo);
-        c.setLinea(linea);
-        c.setTasaMensual(CreditoServicio.tasaPara(linea));
+        c.setTipo(tipo);
+        c.setTasaMensual(tipo.getTasa());
         c.setEstado(estado);
         c.setFechaSolicitud(fecha);
         CreditoServicio.generarCuotas(c);

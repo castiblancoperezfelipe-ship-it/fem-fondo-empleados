@@ -5,6 +5,7 @@ import com.rubi.fem.repositorio.EmpleadoRepositorio;
 import com.rubi.fem.repositorio.ConsultasHibernate;
 import com.rubi.fem.repositorio.CreditoRepositorio;
 import com.rubi.fem.repositorio.CuotaRepositorio;
+import com.rubi.fem.repositorio.TipoPrestamoRepositorio;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,31 +21,23 @@ import java.time.LocalDate;
 @Service
 public class CreditoServicio {
 
-    /** Un empleado puede deber hasta 3 veces lo que tiene ahorrado. */
+    /** Un empleado puede deber hasta 3 veces lo que tiene ahorrado (en la sesión 3 se cambia por RN-05). */
     public static final int VECES_AHORRO = 3;
-    public static final int PLAZO_MIN = 1;
-    public static final int PLAZO_MAX = 36;
 
     private final CreditoRepositorio creditos;
     private final EmpleadoRepositorio empleados;
     private final CuotaRepositorio cuotas;
     private final ConsultasHibernate consultas;
+    private final TipoPrestamoRepositorio tipos;
 
     public CreditoServicio(CreditoRepositorio creditos, EmpleadoRepositorio empleados,
-                           CuotaRepositorio cuotas, ConsultasHibernate consultas) {
+                           CuotaRepositorio cuotas, ConsultasHibernate consultas,
+                           TipoPrestamoRepositorio tipos) {
         this.creditos = creditos;
         this.empleados = empleados;
         this.cuotas = cuotas;
         this.consultas = consultas;
-    }
-
-    /** Tasa mensual según la línea de crédito. */
-    public static BigDecimal tasaPara(LineaCredito linea) {
-        return switch (linea) {
-            case LIBRE_INVERSION -> new BigDecimal("1.50");
-            case EDUCACION       -> new BigDecimal("0.90");
-            case PRODUCTOS_RUBI  -> new BigDecimal("0.50");
-        };
+        this.tipos = tipos;
     }
 
     /** Cupo total: 3 veces lo ahorrado (sin descontar deudas). */
@@ -60,20 +53,35 @@ public class CreditoServicio {
     }
 
     @Transactional
-    public Credito solicitar(Long empleadoId, BigDecimal monto, Integer plazoMeses, LineaCredito linea) {
+    public Credito solicitar(Long empleadoId, BigDecimal monto, Integer plazoMeses, Long tipoId) {
         if (empleadoId == null)
-            throw new ReglaNegocioException("Selecciona el empleado que pide el crédito");
+            throw new ReglaNegocioException("Selecciona el empleado que pide el préstamo");
         Empleado empleado = empleados.findById(empleadoId)
                 .orElseThrow(() -> new IllegalArgumentException("El empleado no existe"));
 
+        // RN-02: solo un empleado activo y afiliado al fondo puede solicitar un préstamo
         if (!empleado.isActivo())
-            throw new ReglaNegocioException("El empleado está retirado y no puede pedir créditos");
-        if (linea == null)
-            throw new ReglaNegocioException("Selecciona la línea de crédito");
+            throw new ReglaNegocioException("El empleado está inactivo y no puede pedir préstamos");
+        if (!empleado.isAfiliado())
+            throw new ReglaNegocioException(empleado.getNombreCompleto()
+                    + " no está afiliado al fondo; primero hay que afiliarlo");
+
+        if (tipoId == null)
+            throw new ReglaNegocioException("Selecciona el tipo de préstamo");
+        TipoPrestamo tipo = tipos.findById(tipoId)
+                .orElseThrow(() -> new ReglaNegocioException("El tipo de préstamo no existe"));
         if (monto == null || monto.signum() <= 0)
             throw new ReglaNegocioException("El monto debe ser mayor a 0");
-        if (plazoMeses == null || plazoMeses < PLAZO_MIN || plazoMeses > PLAZO_MAX)
-            throw new ReglaNegocioException("El plazo debe estar entre " + PLAZO_MIN + " y " + PLAZO_MAX + " meses");
+        if (plazoMeses == null || plazoMeses < 1)
+            throw new ReglaNegocioException("El plazo debe ser de al menos 1 mes");
+
+        // RN-04: el monto y el plazo no pueden superar los parámetros del tipo de préstamo
+        if (monto.compareTo(tipo.getMontoMax()) > 0)
+            throw new ReglaNegocioException("El monto máximo para " + tipo.getNombre()
+                    + " es $" + pesos(tipo.getMontoMax()));
+        if (plazoMeses > tipo.getPlazoMax())
+            throw new ReglaNegocioException("El plazo máximo para " + tipo.getNombre()
+                    + " es de " + tipo.getPlazoMax() + " meses");
 
         BigDecimal disponible = cupoDisponible(empleadoId);
         if (monto.compareTo(disponible) > 0)
@@ -84,8 +92,8 @@ public class CreditoServicio {
         credito.setEmpleado(empleado);
         credito.setMonto(monto.setScale(0, RoundingMode.HALF_UP));
         credito.setPlazoMeses(plazoMeses);
-        credito.setLinea(linea);
-        credito.setTasaMensual(tasaPara(linea));
+        credito.setTipo(tipo);
+        credito.setTasaMensual(tipo.getTasa());     // el préstamo guarda la tasa vigente al solicitarlo
         credito.setFechaSolicitud(LocalDate.now());
         generarCuotas(credito);
 

@@ -29,9 +29,10 @@ public class Credito {
     @Column(name = "plazo_meses", nullable = false)
     private Integer plazoMeses;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
-    private LineaCredito linea;
+    /** N préstamos -> 1 tipo de préstamo (Vehículo, Libre, Educativo, Libranza). */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_tipo", nullable = false)
+    private TipoPrestamo tipo;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -90,8 +91,8 @@ public class Credito {
     public void setTasaMensual(BigDecimal tasaMensual) { this.tasaMensual = tasaMensual; }
     public Integer getPlazoMeses() { return plazoMeses; }
     public void setPlazoMeses(Integer plazoMeses) { this.plazoMeses = plazoMeses; }
-    public LineaCredito getLinea() { return linea; }
-    public void setLinea(LineaCredito linea) { this.linea = linea; }
+    public TipoPrestamo getTipo() { return tipo; }
+    public void setTipo(TipoPrestamo tipo) { this.tipo = tipo; }
     public EstadoCredito getEstado() { return estado; }
     public void setEstado(EstadoCredito estado) { this.estado = estado; }
     public LocalDate getFechaSolicitud() { return fechaSolicitud; }

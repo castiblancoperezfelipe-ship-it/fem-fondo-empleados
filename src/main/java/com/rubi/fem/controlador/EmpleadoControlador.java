@@ -1,6 +1,8 @@
 package com.rubi.fem.controlador;
 
+import com.rubi.fem.modelo.Credito;
 import com.rubi.fem.modelo.Empleado;
+import com.rubi.fem.modelo.EstadoCredito;
 import com.rubi.fem.repositorio.ConsultasHibernate;
 import com.rubi.fem.servicio.CargoServicio;
 import com.rubi.fem.servicio.CreditoServicio;
@@ -13,6 +15,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * Presentación del módulo de empleados. No tiene reglas de negocio:
@@ -87,8 +92,17 @@ public class EmpleadoControlador {
 
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Model model) {
-        model.addAttribute("a", servicio.buscar(id));
+        Empleado a = servicio.buscar(id);
+        model.addAttribute("a", a);
         model.addAttribute("totalAhorrado", consultas.totalAhorradoPor(id));
+        // RF-07: préstamos vigentes (aprobados) con su cuota y lo que falta por pagar
+        List<Credito> vigentes = a.getCreditos().stream()
+                .filter(c -> c.getEstado() == EstadoCredito.APROBADO).toList();
+        model.addAttribute("vigentes", vigentes);
+        model.addAttribute("cuotaVigente", vigentes.stream().map(Credito::getValorCuotaFija)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+        model.addAttribute("deudaVigente", vigentes.stream().map(Credito::getSaldoPendiente)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
         model.addAttribute("cupo", creditoServicio.cupoMaximo(id));
         model.addAttribute("cupoDisponible", creditoServicio.cupoDisponible(id));
         return "empleados/detalle";
