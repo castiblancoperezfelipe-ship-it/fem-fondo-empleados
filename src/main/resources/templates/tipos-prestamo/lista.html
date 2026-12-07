@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Tipos de préstamo')}"></head>
+<body>
+<header th:replace="~{fragmentos/base :: barra}"></header>
+<main id="contenido">
+<div class="contenedor">
+    <a th:href="@{/creditos}" class="volver">&larr; Créditos</a>
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="titulo-pagina">
+        <h1>Tipos de préstamo</h1>
+        <p class="sub">Monto máximo, plazo máximo y tasa de cada tipo. Los cambios aplican a los préstamos nuevos.</p>
+    </div>
+
+    <div class="rejilla rejilla-3-1">
+        <section class="tarjeta">
+            <div class="tabla-caja">
+                <table>
+                    <thead><tr><th scope="col">Tipo</th><th scope="col" class="num">Monto máximo</th><th scope="col" class="num">Plazo máximo</th><th scope="col" class="num">Tasa mensual</th><th scope="col"><span class="oculto">Acciones</span></th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${tipos}">
+                        <td th:text="${t.nombre}">Tipo</td>
+                        <td class="num" th:text="'$' + ${#numbers.formatDecimal(t.montoMax, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                        <td class="num" th:text="${t.plazoMax} + ' meses'">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(t.tasa, 1, 'POINT', 2, 'COMMA')} + '%'">0%</td>
+                        <td class="num"><a th:href="@{/tipos-prestamo(editar=${t.id})}" th:attr="aria-label='Editar ' + ${t.nombre}">Editar</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(tipos)}"><td colspan="5" class="vacio">No hay tipos de préstamo. Crea el primero con el formulario.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="tarjeta pegajosa">
+            <h2 th:text="${tipo.id == null} ? 'Nuevo tipo' : 'Editar ' + ${tipo.nombre}">Nuevo tipo</h2>
+            <form th:action="@{/tipos-prestamo}" th:object="${tipo}" method="post" novalidate>
+                <input type="hidden" th:field="*{id}">
+                <div class="campo mb" th:classappend="${#fields.hasErrors('nombre')} ? 'con-error'">
+                    <label for="nombre">Nombre *</label>
+                    <input id="nombre" th:field="*{nombre}" maxlength="30" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </div>
+                <div class="campo mb" th:classappend="${#fields.hasErrors('montoMax')} ? 'con-error'">
+                    <label for="montoMax">Monto máximo *</label>
+                    <div class="con-prefijo">
+                        <span aria-hidden="true">$</span>
+                        <input id="montoMax" type="number" min="0" step="100000" inputmode="numeric" th:field="*{montoMax}" required>
+                    </div>
+                    <span class="error-campo" th:if="${#fields.hasErrors('montoMax')}" th:errors="*{montoMax}"></span>
+                </div>
+                <div class="campo mb" th:classappend="${#fields.hasErrors('plazoMax')} ? 'con-error'">
+                    <label for="plazoMax">Plazo máximo (meses) *</label>
+                    <input id="plazoMax" type="number" min="1" max="120" inputmode="numeric" th:field="*{plazoMax}" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('plazoMax')}" th:errors="*{plazoMax}"></span>
+                </div>
+                <div class="campo mb" th:classappend="${#fields.hasErrors('tasa')} ? 'con-error'">
+                    <label for="tasa">Tasa mensual (%) *</label>
+                    <input id="tasa" type="number" min="0" max="10" step="0.01" inputmode="decimal" th:field="*{tasa}" required>
+                    <span class="ayuda">Ej: 1.2 = 1,2% mensual</span>
+                    <span class="error-campo" th:if="${#fields.hasErrors('tasa')}" th:errors="*{tasa}"></span>
+                </div>
+                <button class="btn btn-bloque" type="submit" th:text="${tipo.id == null} ? 'Crear tipo' : 'Guardar cambios'">Crear tipo</button>
+                <a th:if="${tipo.id != null}" th:href="@{/tipos-prestamo}" class="btn btn-secundario btn-bloque mt">Cancelar</a>
+            </form>
+        </section>
+    </div>
+</div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

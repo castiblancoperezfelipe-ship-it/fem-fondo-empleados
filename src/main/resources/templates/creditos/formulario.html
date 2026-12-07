@@ -9,7 +9,7 @@
     <div th:replace="~{fragmentos/base :: alertas}"></div>
     <div class="titulo-pagina">
         <h1>Solicitar crédito</h1>
-        <p class="sub">El cupo es 3 veces lo ahorrado, menos lo que el empleado ya debe o tiene por aprobar</p>
+        <p class="sub">Solo pueden pedir préstamo los empleados activos y afiliados al fondo. El monto y el plazo no pueden superar los del tipo elegido.</p>
     </div>
 
     <div class="rejilla rejilla-3-1">
@@ -27,15 +27,16 @@
                     <span class="ayuda" id="cupo-ayuda" aria-live="polite">Elige un empleado para ver su cupo disponible</span>
                 </div>
                 <div class="campo ancho">
-                    <span class="etiqueta-grupo" id="linea-titulo">Línea de crédito *</span>
-                    <div class="opciones" role="radiogroup" aria-labelledby="linea-titulo">
-                        <label class="opcion" th:each="l, it : ${lineas}">
-                            <input type="radio" name="linea" th:value="${l}"
-                                   th:attr="data-tasa=${tasas.get(l)}"
-                                   th:checked="${lineaPrevia != null ? lineaPrevia == l : it.first}">
+                    <span class="etiqueta-grupo" id="tipo-titulo">Tipo de préstamo *</span>
+                    <div class="opciones" role="radiogroup" aria-labelledby="tipo-titulo">
+                        <label class="opcion" th:each="t, it : ${tipos}">
+                            <input type="radio" name="tipoId" th:value="${t.id}"
+                                   th:attr="data-tasa=${t.tasa},data-monto-max=${t.montoMax},data-plazo-max=${t.plazoMax}"
+                                   th:checked="${tipoPrevio != null ? tipoPrevio == t.id : it.first}">
                             <span class="opcion-cuerpo">
-                                <strong th:text="${l.etiqueta}">Línea</strong>
-                                <span th:text="${#numbers.formatDecimal(tasas.get(l), 1, 'POINT', 1, 'COMMA')} + '% mensual'">1,5%</span>
+                                <strong th:text="${t.nombre}">Tipo</strong>
+                                <span th:text="${#numbers.formatDecimal(t.tasa, 1, 'POINT', 2, 'COMMA')} + '% mensual'">1,5%</span>
+                                <span th:text="'Hasta $' + ${#numbers.formatDecimal(t.montoMax, 1, 'POINT', 0, 'COMMA')} + ' · ' + ${t.plazoMax} + ' meses'">Hasta</span>
                             </span>
                         </label>
                     </div>
@@ -47,13 +48,13 @@
                         <input id="monto" name="monto" type="number" min="10000" step="10000" required
                                inputmode="numeric" th:value="${montoPrevio}">
                     </div>
-                    <span class="ayuda">Múltiplos de $10.000</span>
+                    <span class="ayuda" id="monto-ayuda">Múltiplos de $10.000</span>
                 </div>
                 <div class="campo">
                     <label for="plazoMeses">Plazo (meses) *</label>
-                    <input id="plazoMeses" name="plazoMeses" type="number" min="1" th:max="${plazoMax}"
+                    <input id="plazoMeses" name="plazoMeses" type="number" min="1"
                            th:value="${plazoPrevio != null ? plazoPrevio : 12}" required>
-                    <span class="ayuda" th:text="'Entre 1 y ' + ${plazoMax} + ' meses'">Entre 1 y 36 meses</span>
+                    <span class="ayuda" id="plazo-ayuda">Elige el tipo de préstamo</span>
                 </div>
             </div>
             <div class="pie-form">
@@ -95,12 +96,23 @@
             : 'Cupo disponible: ' + peso(c);
         $('sim-cupo').textContent = c === null ? '—' : peso(c);
 
-        const linea = f.querySelector('input[name=linea]:checked');
+        const tipo = f.querySelector('input[name=tipoId]:checked');
         const P = Number(monto.value), n = parseInt(plazo.value, 10);
-        const r = linea ? Number(linea.dataset.tasa) / 100 : 0;
-        const excede = c !== null && P > c;
-        $('sim-aviso').hidden = !excede;
-        monto.setCustomValidity(excede ? 'El monto supera el cupo disponible (' + peso(c) + ')' : '');
+        const r = tipo ? Number(tipo.dataset.tasa) / 100 : 0;
+        const montoMax = tipo ? Number(tipo.dataset.montoMax) : null;
+        const plazoMax = tipo ? parseInt(tipo.dataset.plazoMax, 10) : null;
+        if (tipo) {
+            plazo.max = plazoMax;
+            $('plazo-ayuda').textContent = 'Entre 1 y ' + plazoMax + ' meses';
+            $('monto-ayuda').textContent = 'Máximo ' + peso(montoMax) + ' · múltiplos de $10.000';
+        }
+        // RN-04 (en pantalla; el servicio lo vuelve a validar)
+        let aviso = '';
+        if (montoMax !== null && P > montoMax) aviso = 'El monto supera el máximo de este tipo (' + peso(montoMax) + ').';
+        else if (c !== null && P > c) aviso = 'El monto supera el cupo disponible (' + peso(c) + ').';
+        $('sim-aviso').textContent = aviso;
+        $('sim-aviso').hidden = aviso === '';
+        monto.setCustomValidity(aviso);
 
         if (!(P > 0) || !(n >= 1)) {
             ['sim-cuota', 'sim-intereses', 'sim-total'].forEach(id => $(id).textContent = '—');

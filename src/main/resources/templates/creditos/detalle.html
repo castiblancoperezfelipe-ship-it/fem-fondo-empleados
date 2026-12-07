@@ -11,7 +11,7 @@
             <h1>Crédito #<span th:text="${c.id}">1</span></h1>
             <p class="sub">
                 <a th:href="@{/empleados/{id}(id=${c.empleado.id})}" th:text="${c.empleado.nombreCompleto}">Nombre</a>
-                · <span th:text="${c.linea.etiqueta}">Línea</span>
+                · <span th:text="${c.tipo.nombre}">Tipo</span>
                 · solicitado el <span th:text="${#temporals.format(c.fechaSolicitud, 'dd/MM/yyyy')}">fecha</span>
             </p>
             <span class="etiqueta" th:classappend="'e-' + ${c.estado}" th:text="${c.estado.etiqueta}">Estado</span>

@@ -9,7 +9,7 @@
     <div class="titulo-pagina">
         <h1>Créditos</h1>
         <p class="sub">Préstamos del fondo a sus empleados</p>
-        <div class="acciones"><a th:href="@{/creditos/nuevo}" class="btn">Solicitar crédito</a></div>
+        <div class="acciones"><a th:href="@{/tipos-prestamo}" class="btn btn-secundario">Tipos de préstamo</a> <a th:href="@{/creditos/nuevo}" class="btn">Solicitar crédito</a></div>
     </div>
 
     <nav class="filtros" aria-label="Filtrar por estado">
@@ -23,14 +23,14 @@
     <div class="tarjeta tabla-caja">
         <table>
             <thead>
-            <tr><th scope="col">#</th><th scope="col">Empleado</th><th scope="col">Línea</th><th scope="col">Solicitud</th>
+            <tr><th scope="col">#</th><th scope="col">Empleado</th><th scope="col">Tipo</th><th scope="col">Solicitud</th>
                 <th scope="col" class="num">Monto</th><th scope="col">Avance</th><th scope="col">Estado</th></tr>
             </thead>
             <tbody>
             <tr th:each="c : ${creditos}" class="fila-enlace">
                 <td><a th:href="@{/creditos/{id}(id=${c.id})}" th:text="'#' + ${c.id}">1</a></td>
                 <td><a class="enlace-texto" th:href="@{/empleados/{id}(id=${c.empleado.id})}" th:text="${c.empleado.nombreCompleto}">Nombre</a></td>
-                <td th:text="${c.linea.etiqueta}">Línea</td>
+                <td th:text="${c.tipo.nombre}">Tipo</td>
                 <td th:text="${#temporals.format(c.fechaSolicitud, 'dd/MM/yyyy')}">fecha</td>
                 <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.monto, 1, 'POINT', 0, 'COMMA')}">$0</td>
                 <td>

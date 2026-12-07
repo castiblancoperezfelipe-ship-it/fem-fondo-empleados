@@ -30,7 +30,7 @@ public class InicioControlador {
         model.addAttribute("empleadosActivos", consultas.empleadosActivos());
         model.addAttribute("pendientes", creditos.countByEstado(EstadoCredito.SOLICITADO));
         model.addAttribute("ahorroPorCargo", consultas.ahorroPorCargo());
-        model.addAttribute("carteraPorLinea", consultas.carteraPorLinea());
+        model.addAttribute("carteraPorTipo", consultas.carteraPorTipo());
         model.addAttribute("ultimosAportes", aportes.listarConEmpleado().stream().limit(6).toList());
         return "inicio";
     }

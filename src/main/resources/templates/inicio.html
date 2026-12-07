@@ -66,14 +66,14 @@
                 </div>
 
                 <div class="tarjeta">
-                    <h2>Cartera por línea de crédito</h2>
-                    <p class="vacio" th:if="${#lists.isEmpty(carteraPorLinea)}">No hay créditos aprobados.</p>
-                    <div class="tabla-caja" th:unless="${#lists.isEmpty(carteraPorLinea)}">
+                    <h2>Cartera por tipo de préstamo</h2>
+                    <p class="vacio" th:if="${#lists.isEmpty(carteraPorTipo)}">No hay créditos aprobados.</p>
+                    <div class="tabla-caja" th:unless="${#lists.isEmpty(carteraPorTipo)}">
                         <table>
-                            <thead><tr><th scope="col">Línea</th><th scope="col" class="num">Créditos</th><th scope="col" class="num">Monto</th></tr></thead>
+                            <thead><tr><th scope="col">Tipo</th><th scope="col" class="num">Créditos</th><th scope="col" class="num">Monto</th></tr></thead>
                             <tbody>
-                            <tr th:each="fila : ${carteraPorLinea}">
-                                <td><span class="punto" th:classappend="'p-' + ${fila[0]}"></span><span th:text="${fila[0].etiqueta}">Línea</span></td>
+                            <tr th:each="fila, it : ${carteraPorTipo}">
+                                <td><span class="punto" th:classappend="'p-' + ${it.index}"></span><span th:text="${fila[0]}">Tipo</span></td>
                                 <td class="num" th:text="${fila[1]}">0</td>
                                 <td class="num" th:text="'$' + ${#numbers.formatDecimal(fila[2], 1, 'POINT', 0, 'COMMA')}">$0</td>
                             </tr>
