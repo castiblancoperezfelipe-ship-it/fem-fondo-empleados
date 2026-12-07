@@ -1,72 +1,185 @@
-# FEM · Fondo de Empleados de Rubí Cosméticos
+# FEM · Fondo de Empleados
 
-Taller SENA: **ORM con Hibernate en Java** (Jhon Cárdenas y Andrés Felipe).
+Taller SENA · Tecnólogo en Análisis y Desarrollo de Software (ADSO) · Jhon Cárdenas y Andrés Felipe.
 
-Es una aplicación web para el fondo de empleados de una marca de maquillaje (ficticia). Sirve para:
-- registrar **asociados** (empleadas/os de las tiendas),
-- llevar sus **aportes** de ahorro (obligatorio y voluntario),
-- solicitar, aprobar y pagar **créditos**, con su tabla de amortización por **cuotas**.
+Aplicación web para administrar un fondo de empleados:
+
+- **Empleados y cargos**: registro, búsqueda por documento o apellido, borrado lógico.
+- **Fondo**: afiliación, aporte mensual, aportes de ahorro y saldo.
+- **Préstamos**: tipos de préstamo parametrizados, cuota con amortización francesa, plan de pagos y control de la capacidad de endeudamiento (50 % del salario).
+- **Firma con código por WhatsApp (OTP)**: la actualización de datos del empleado y el préstamo solo valen cuando se firman con un código de 6 dígitos que vence a los 10 minutos. El préstamo necesita **dos firmas**: la del empleado y la de la gerente.
+- **PDF** del préstamo firmado.
+- **Nómina y reportes**: descuentos por período (aporte + cuotas), reportes por empleado, por tipo y por estado.
 
 ## Tecnologías
-- Java 17+ · Spring Boot 3.3
-- **Hibernate 6** (vía Spring Data JPA) como ORM
-- Thymeleaf para las vistas
-- MySQL (por defecto) o H2 en memoria
 
-## Cómo correrlo en Visual Studio Code
-1. Instalar **Extension Pack for Java** y **Spring Boot Extension Pack**.
-2. Abrir la carpeta `fem-web` (Archivo → Abrir carpeta).
-3. Esperar a que VS Code descargue las dependencias de Maven (la primera vez tarda unos minutos).
-4. Abrir `src/main/java/com/rubi/fem/FemApplication.java` y darle **Run** (o usar el panel *Spring Boot Dashboard*).
-   - Si tienen Maven instalado, también sirve: `mvn spring-boot:run`
-5. Entrar a **http://localhost:8080**
-
-Al arrancar por primera vez se cargan datos de ejemplo (6 asociados, aportes de 6 meses y 3 créditos).
-
-## Base de datos: MySQL (por defecto)
-1. Tener MySQL 8 corriendo en `localhost:3306`.
-2. Escribir la clave del usuario `root` en `src/main/resources/application-mysql.properties` (línea `spring.datasource.password=`).
-3. Ejecutar la app. La base `fem_rubi` se crea sola y Hibernate crea las tablas (`ddl-auto=update`): los datos **se conservan** entre reinicios.
-4. Para ver las tablas: MySQL Workbench → esquema `fem_rubi`.
-
-### Volver a H2 en memoria (sin instalar nada)
-Ejecutar con el perfil h2: `mvn spring-boot:run -Dspring-boot.run.profiles=h2`
-(o en VS Code agregar `--spring.profiles.active=h2` en los argumentos).
-Consola: http://localhost:8080/h2 (JDBC URL `jdbc:h2:mem:fem_rubi`, usuario `sa`, sin clave). Los datos se borran al reiniciar.
-
-## Modelo (entidades de Hibernate)
-
-```
-Asociado 1 ──── N Aporte
-Asociado 1 ──── N Credito 1 ──── N Cuota
-```
-
-| Clase | Tabla | Relaciones |
-|---|---|---|
-| `Asociado` | asociados | `@OneToMany` aportes y créditos (cascade + orphanRemoval) |
-| `Aporte` | aportes | `@ManyToOne` asociado |
-| `Credito` | creditos | `@ManyToOne` asociado · `@OneToMany` cuotas |
-| `Cuota` | cuotas | `@ManyToOne` crédito |
-
-## Qué mostrar de Hibernate en la exposición
-| Concepto | Dónde está |
+| Capa | Tecnología |
 |---|---|
-| Mapeo objeto-relacional (`@Entity`, `@Table`, `@Column`, `@Id`, `@GeneratedValue`) | `modelo/*.java` |
-| Relaciones `@OneToMany` / `@ManyToOne` / `@JoinColumn` | `Asociado`, `Credito`, `Aporte`, `Cuota` |
-| Enums guardados como texto (`@Enumerated(EnumType.STRING)`) | `Aporte.tipo`, `Credito.estado` |
-| Hibernate crea las tablas solo (`ddl-auto`) | `application.properties` |
-| SQL generado por Hibernate en consola (`show-sql`) | la terminal al usar la app |
-| **Session nativa de Hibernate + HQL** (`SUM`, `GROUP BY`, parámetros, navegar relaciones `q.credito.asociado`) | `repositorio/ConsultasHibernate.java` |
-| HQL con `@Query` y `JOIN FETCH` (evita el problema N+1) | `AsociadoRepositorio`, `AporteRepositorio` |
-| Cascade: guardar un crédito guarda sus cuotas; borrar un asociado borra todo | `CreditoServicio.solicitar`, borrar asociado |
-| *Dirty checking* (UPDATE sin llamar a `save`) | `CreditoServicio.cambiarEstado` |
-| Carga perezosa (`FetchType.LAZY`) | relaciones `@ManyToOne` |
-| Transacciones (`@Transactional`) | `CreditoServicio` |
+| Lenguaje | Java 17 |
+| Framework | Spring Boot 3.3 (Spring MVC) |
+| Persistencia | Hibernate 6 con Spring Data JPA; HQL con parámetros |
+| Base de datos | MySQL 8 (por defecto) o H2 en memoria (para pruebas rápidas) |
+| Vistas | Thymeleaf + CSS propio |
+| PDF | OpenPDF (derivado libre de iText) |
+| WhatsApp | Simulado (log y bandeja en pantalla) o real con CallMeBot |
 
-## Reglas del negocio
-- Cupo de crédito = **3 veces** lo ahorrado por el asociado, **menos** el capital que aún debe y los créditos que tiene por aprobar.
-- Plazo de 1 a 36 meses.
-- Tasas mensuales: Libre inversión 1,5% · Educación 0,9% · Kit de productos Rubí 0,5%.
-- Cuota fija (sistema francés). Las cuotas se pagan en orden; al pagar la última, el crédito pasa a *Pagado*.
-- Un asociado retirado no puede pedir créditos ni registrar aportes.
-- Los aportes no pueden tener fecha futura. La cédula solo admite números (5 a 15 dígitos).
+## Requisitos
+
+- JDK 17 o superior.
+- Maven 3.9+ (o Visual Studio Code con *Extension Pack for Java*, que trae Maven).
+- MySQL 8 en `localhost:3306`.
+
+## Instalación
+
+### 1. Crear la base de datos
+
+```powershell
+mysql -u root -p < sql/fem.sql
+```
+
+El script crea la base `fem`, todas las tablas con sus llaves foráneas y los datos de prueba: 4 tipos de préstamo, 6 cargos, 7 empleados (6 afiliados), aportes y un préstamo en cada estado.
+
+Si no se carga el script, la aplicación crea las tablas sola (`ddl-auto=update`) y siembra los mismos datos la primera vez.
+
+### 2. Configurar las credenciales (no van en el código)
+
+Copiar `secretos.properties.ejemplo` como `secretos.properties`, en la raíz del proyecto, y llenar los valores:
+
+```properties
+DB_USER=root
+DB_PASSWORD=su_clave
+WHATSAPP_MODO=simulado
+CALLMEBOT_APIKEY=
+```
+
+`secretos.properties` está en `.gitignore`: la clave de la base de datos y la de WhatsApp **nunca** se suben al repositorio. También se pueden pasar como variables de entorno con los mismos nombres.
+
+### 3. Ejecutar
+
+- **VS Code**: abrir la carpeta, esperar a que descargue las dependencias y darle *Run* a `src/main/java/com/rubi/fem/FemApplication.java`.
+- **Consola**:
+
+  ```powershell
+  mvn spring-boot:run
+  ```
+
+Abrir **http://localhost:8080**.
+
+Para probar sin MySQL (datos en memoria, se borran al cerrar):
+
+```powershell
+mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
+
+### 4. WhatsApp real (opcional)
+
+Por defecto el envío es **simulado**: el mensaje con el código se escribe en el log y en la página **Bandeja de WhatsApp** (`/whatsapp`, enlace en el pie de página). El taller lo permite: lo que se evalúa es el flujo del código.
+
+Para enviar de verdad con CallMeBot (anexo A del taller):
+
+1. Desde su WhatsApp, enviar al bot de CallMeBot el mensaje `I allow callmebot to send me messages` y anotar la *apikey* que responde.
+2. Cambiar el celular de un empleado de prueba por el suyo.
+3. En `secretos.properties` poner `WHATSAPP_MODO=callmebot` y `CALLMEBOT_APIKEY=su_apikey`.
+
+## Módulos
+
+| | |
+|---|---|
+| ![Inicio](docs/capturas/01-inicio.png) | ![Empleados](docs/capturas/02-empleados.png) |
+| **Inicio**: indicadores del fondo | **Empleados**: búsqueda, alta, edición y borrado lógico |
+| ![Aportes](docs/capturas/03-aportes.png) | ![Solicitar préstamo](docs/capturas/04-solicitar-prestamo.png) |
+| **Aportes** de los afiliados | **Solicitud de préstamo** con simulador de cuota y capacidad |
+| ![Préstamo solicitado](docs/capturas/05-prestamo-solicitado.png) | ![Préstamos](docs/capturas/17-prestamos.png) |
+| **Préstamo solicitado**: plan de pagos y firmas | **Préstamos** por estado |
+| ![Nómina](docs/capturas/15-nomina-periodo.png) | ![Reportes](docs/capturas/16-reportes.png) |
+| **Nómina**: descuentos del período por empleado | **Reportes** y consultas de la sección 6.2 |
+
+## Flujo de firma con código (OTP)
+
+1. **Préstamo**: en el detalle se pulsa *Generar documento y enviar código al empleado*.
+2. El sistema genera un código aleatorio de 6 dígitos (`SecureRandom`), lo guarda en la tabla `firma` con la hora de envío y lo envía por WhatsApp.
+3. El empleado ingresa el código. Si es correcto y vigente, la firma queda registrada con fecha y hora. Automáticamente se envía otro código a la gerente.
+4. Cuando la gerente firma, el préstamo pasa a **APROBADO**. Ya se puede descargar el PDF firmado.
+5. **Actualización de datos**: al editar un empleado, los cambios quedan *pendientes de firma*. El código va al celular que el empleado tiene registrado, y los datos solo cambian cuando lo ingresa.
+
+Reglas del código: vence a los 10 minutos, sirve una sola vez y, tras 3 intentos fallidos, se envía uno nuevo y el anterior queda vencido.
+
+| | |
+|---|---|
+| ![Firma del empleado](docs/capturas/06-firma-empleado-pendiente.png) | ![Firma de la gerente](docs/capturas/07-firma-gerente-pendiente.png) |
+| Código enviado al empleado | Luego, código enviado a la gerente |
+| ![Préstamo aprobado](docs/capturas/08-prestamo-aprobado-dos-firmas.png) | ![Documento](docs/capturas/09-documento-prestamo.png) |
+| Préstamo aprobado con las dos firmas | Documento del préstamo (pagaré + plan de pagos) |
+| ![Actualización pendiente](docs/capturas/11-actualizacion-pendiente-de-firma.png) | ![Código reenviado](docs/capturas/18-codigo-reenviado-tras-3-intentos.png) |
+| Actualización de datos pendiente de firma | Código nuevo tras 3 intentos fallidos |
+| ![Historial](docs/capturas/12-empleado-con-cambio-pendiente.png) | ![Bandeja de WhatsApp](docs/capturas/13-bandeja-whatsapp.png) |
+| Historial de actualizaciones del empleado | Bandeja de WhatsApp (envío simulado) |
+
+### Evidencias
+
+- [`docs/evidencias/otp-log.txt`](docs/evidencias/otp-log.txt): log de los envíos por WhatsApp (simulado), incluido el reenvío tras 3 intentos fallidos.
+- [`docs/evidencias/firmas-bd.txt`](docs/evidencias/firmas-bd.txt): tabla `firma` en MySQL con códigos, horas de envío y de firma, intentos y estados, más los préstamos, las actualizaciones y los descuentos de nómina.
+- [`docs/evidencias/prestamo-4-firmado.pdf`](docs/evidencias/prestamo-4-firmado.pdf): documento del préstamo firmado por el empleado y la gerente.
+
+## Modelo de datos
+
+![Modelo entidad-relación](docs/modelo-er.png)
+
+Versión vectorial: [`docs/modelo-er.svg`](docs/modelo-er.svg).
+
+- `sql/fem.sql`: estructura completa y datos de prueba.
+- `sql/consultas.sql`: consultas de la sección 6.2 y reportes.
+
+La tabla `firma` tiene una relación **polimórfica**: `doc_tipo` + `referencia_id` apunta a un préstamo o a una actualización de datos, por eso no lleva llave foránea. En `descuento_nomina`, `prestamo_id` es opcional: el descuento del aporte no apunta a ningún préstamo.
+
+## Arquitectura por capas
+
+```
+src/main/java/com/rubi/fem
+├── modelo/        Entidades JPA (tablas) y enums
+├── repositorio/   Acceso a datos: Spring Data JPA + ConsultasHibernate (Session y HQL a mano)
+├── servicio/      Reglas de negocio (RN-01 a RN-11) y transacciones
+├── controlador/   Presentación: rutas web y mensajes al usuario
+└── config/        Datos de prueba
+```
+
+Los controladores no tienen reglas: si un dato llega por otra vía, el servicio igual lo rechaza. Todas las consultas usan parámetros (`:nombre`); nunca se concatena texto para armar SQL o HQL.
+
+## Dónde está cada regla de negocio
+
+| Regla | Dónde |
+|---|---|
+| RN-01 Documento y celular únicos | `EmpleadoServicio.validarUnicos` (también al aplicar una actualización firmada) |
+| RN-02 Solo un empleado activo y afiliado pide préstamo | `PrestamoServicio.validarActivoYAfiliado` (al solicitar y antes de cada firma) |
+| RN-03 Cuota fija por amortización | `PrestamoServicio.calcularCuota` y `generarCuotas` |
+| RN-04 Monto y plazo dentro del tipo de préstamo | `PrestamoServicio.solicitar` |
+| RN-05 Aporte + cuotas ≤ 50 % del salario | `PrestamoServicio.validarCapacidad` (al solicitar y antes de cada firma) |
+| RN-06 Código aleatorio, de un solo uso, vence a los 10 min | `FirmaServicio.nuevoCodigo` y `FirmaServicio.verificar` |
+| RN-07 La actualización de datos solo se aplica al firmar | `ActualizacionServicio` + `FlujoFirmaServicio.firmar` |
+| RN-08 Préstamo APROBADO solo con las dos firmas | `FlujoFirmaServicio.firmar` → `PrestamoServicio.aprobarConFirmas` (no existe botón de aprobar) |
+| RN-09 Solo se descuentan préstamos aprobados con las dos firmas | `NominaServicio.generar` |
+| RN-10 No se eliminan préstamos, firmas ni descuentos | No hay operaciones de borrado: se cambia el estado (rechazado, vencido, cancelada) |
+| RN-11 Código incorrecto o vencido no firma; 3 fallos → código nuevo | `FirmaServicio.verificar` (lanza `CodigoReenviadoException`) |
+
+Detalle de transacciones: `FlujoFirmaServicio.firmar` usa `@Transactional(noRollbackFor = ReglaNegocioException.class)`. Así, aunque se muestre "Código incorrecto", el intento fallido queda guardado y no se pueden probar códigos sin límite.
+
+## Consultas de la sección 6.2
+
+| Consulta | En la app | SQL |
+|---|---|---|
+| Empleados con total de cuotas y % del salario | `/reportes` · `ConsultasHibernate.cuotasVsSalario` | `sql/consultas.sql` |
+| Total de descuentos de un período por empleado | `/nomina` · `ConsultasHibernate.descuentosPorEmpleado` | `sql/consultas.sql` |
+| Préstamos aprobados con dos firmas y pendientes de firma | `/reportes` · `prestamosConDosFirmas`, `prestamosPendientesDeFirma` | `sql/consultas.sql` |
+| Total recaudado por tipo de préstamo | `/reportes` · `ConsultasHibernate.recaudadoPorTipo` | `sql/consultas.sql` |
+
+## Datos de prueba
+
+| Empleado | Cargo | Para probar |
+|---|---|---|
+| Daniela Cárdenas | Gerente del fondo | Firma los préstamos como gerente |
+| Mariana López | Diseñador UX | Préstamo #4 *solicitado*, listo para la doble firma |
+| Santiago Pérez | Ingeniero de soporte | Préstamo #3 *aprobado* (vehículo) |
+| Valentina Ríos, Camilo Suárez | — | Préstamos *en pago* |
+| Julián Becerra | Ingeniero de soporte | No está afiliado: no puede pedir préstamos (RN-02) |
+
+Celulares de prueba: 3101110001 a 3101110007. Con el envío simulado, el código aparece en `/whatsapp` y en el log.
