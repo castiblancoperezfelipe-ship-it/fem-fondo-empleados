@@ -169,7 +169,7 @@ El isotipo también es el favicon (`static/img/isotipo.svg`).
 
 Los tokens (`--pino-*`, `--oro-*`, `--e-1`…`--e-8`, radios 8/10/16 y sombras con tinte verde) están en la sección 1 de `estilos.css`.
 
-**Tipografía.** Plus Jakarta Sans (400–800) para toda la interfaz y JetBrains Mono solo para el código OTP.
+**Tipografía.** Dos voces con roles claros: **Fraunces** (serif con carácter, 600–800) es la voz de marca y se usa en el logotipo y los títulos; **Plus Jakarta Sans** (400–800) para la interfaz, los textos de lectura y las cifras de dinero (numerales tabulares); JetBrains Mono solo para el código OTP. En el hero, la palabra clave del titular va en cursiva dorada. El motivo gráfico son las ondas concéntricas de una moneda cayendo al fondo.
 
 **Botones.** `.btn` (principal), `.btn-secundario`, `.btn-peligro`, `.btn-chico` y `.btn-bloque`; 44 px de alto, radio 10. Foco con contorno pino y anillo dorado, `:active` baja 1 px y `:disabled` al 50 %. Con `aria-busy="true"` el texto se oculta y aparece un spinner.
 
