@@ -60,7 +60,8 @@
             <div class="tarjeta-titulo"><h2 id="afiliar-titulo">Afiliación al fondo</h2></div>
             <p class="suave" th:if="${a.activo}">Este empleado todavía no está afiliado. Sin afiliación no puede hacer aportes ni pedir préstamos.</p>
             <p class="suave" th:unless="${a.activo}">El empleado está inactivo; para afiliarlo primero hay que reactivarlo.</p>
-            <form th:if="${a.activo}" th:action="@{/empleados/{id}/afiliar(id=${a.id})}" method="post" class="campos">
+            <form th:if="${a.activo}" th:action="@{/empleados/{id}/afiliar(id=${a.id})}" method="post" class="campos"
+                  data-cargando="Afiliando al empleado al fondo…">
                 <div class="campo">
                     <label for="fechaAfiliacion">Fecha de afiliación *</label>
                     <input id="fechaAfiliacion" name="fechaAfiliacion" type="date" th:value="${#temporals.createToday()}" th:max="${#temporals.createToday()}" required>

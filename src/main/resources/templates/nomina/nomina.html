@@ -15,6 +15,7 @@
         <section class="tarjeta" aria-labelledby="gen-titulo">
             <div class="tarjeta-titulo"><h2 id="gen-titulo">Generar un período</h2></div>
             <form th:action="@{/nomina/generar}" method="post" class="acciones"
+                  data-cargando="Generando la nómina del período…" data-cargando-detalle="Se abonan los aportes y se pagan las cuotas."
                   onsubmit="return confirm('¿Generar la nómina de este período? Se abonan los aportes y se pagan las cuotas. No se puede deshacer.')">
                 <div class="campo">
                     <label for="periodo">Período (año-mes)</label>

@@ -37,14 +37,16 @@
     <section class="tarjeta" th:if="${!f.firmada and v.vencida}">
         <p><span class="etiqueta e-VENCIDO">Código vencido</span>
             Este código ya no sirve. Pide uno nuevo y se enviará otra vez por WhatsApp.</p>
-        <form th:action="@{/firmas/{id}/reenviar(id=${f.id})}" method="post">
+        <form th:action="@{/firmas/{id}/reenviar(id=${f.id})}" method="post"
+              data-cargando="Enviando un código nuevo…" data-cargando-detalle="Te llegará por WhatsApp en unos segundos.">
             <button class="btn" type="submit">Enviar un código nuevo</button>
         </form>
     </section>
 
     <!-- Pendiente: se ingresa el código -->
     <section class="tarjeta" th:if="${!f.firmada and !v.vencida}">
-        <form th:action="@{/firmas/{id}(id=${f.id})}" method="post" autocomplete="off">
+        <form th:action="@{/firmas/{id}(id=${f.id})}" method="post" autocomplete="off"
+              data-cargando="Validando tu código…">
             <div class="campo">
                 <label for="codigo">Código de 6 dígitos</label>
                 <input id="codigo" name="codigo" class="codigo-otp" inputmode="numeric" pattern="[0-9]{6}"
@@ -60,7 +62,8 @@
                 <button class="btn" type="submit">Firmar</button>
             </div>
         </form>
-        <form class="mt" th:action="@{/firmas/{id}/reenviar(id=${f.id})}" method="post">
+        <form class="mt" th:action="@{/firmas/{id}/reenviar(id=${f.id})}" method="post"
+              data-cargando="Enviando un código nuevo…" data-cargando-detalle="Te llegará por WhatsApp en unos segundos.">
             <button class="btn btn-secundario btn-chico" type="submit">No me llegó: enviar otro código</button>
         </form>
         <p class="suave mt" th:if="${simulado}">

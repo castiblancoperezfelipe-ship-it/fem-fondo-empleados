@@ -40,7 +40,7 @@
 
         <section class="tarjeta pegajosa">
             <h2>Registrar aporte</h2>
-            <form th:action="@{/aportes}" method="post">
+            <form th:action="@{/aportes}" method="post" data-cargando="Registrando el aporte…">
                 <input type="hidden" name="volver" value="filtro" th:if="${filtrado != null}">
                 <div class="campo mb">
                     <label for="empleadoId">Afiliado *</label>

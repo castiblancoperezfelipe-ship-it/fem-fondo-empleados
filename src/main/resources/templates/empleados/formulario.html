@@ -17,7 +17,8 @@
         <span th:text="${errorGeneral} ?: 'Revisa los campos marcados en rojo.'">Revisa los campos marcados en rojo.</span>
     </div>
 
-    <form class="tarjeta" th:action="@{/empleados/guardar}" th:object="${empleado}" method="post" novalidate>
+    <form class="tarjeta" th:action="@{/empleados/guardar}" th:object="${empleado}" method="post" novalidate
+          data-cargando="Guardando los datos del empleado…">
         <input type="hidden" th:field="*{id}">
 
         <fieldset class="grupo">
