@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..800&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css(v='3')}">
     <!-- Splash solo en la primera visita de la sesión: la clase se pone antes del primer pintado para que no haya parpadeo -->
     <script>
         try {
@@ -21,7 +21,7 @@
         } catch (e) { /* sessionStorage no disponible: sin splash */ }
     </script>
     <noscript><style>html.con-splash body { visibility: visible; } #splash { display: none !important; }</style></noscript>
-    <script defer th:src="@{/js/fem.js}"></script>
+    <script defer th:src="@{/js/fem.js(v='3')}"></script>
 </head>
 <body>
 
