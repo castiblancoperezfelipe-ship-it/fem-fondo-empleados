@@ -26,6 +26,7 @@
         </div>
         <div class="acciones" th:if="${c.estado.name() == 'SOLICITADO'}">
             <form class="en-linea" th:action="@{/prestamos/{id}/rechazar(id=${c.id})}" method="post"
+                  data-cargando="Rechazando el préstamo…"
                   onsubmit="return confirm('¿Rechazar este préstamo? No se puede deshacer.')">
                 <button class="btn btn-peligro" type="submit">Rechazar préstamo</button>
             </form>
@@ -107,7 +108,8 @@
         </div>
         <div class="acciones mt">
             <form th:if="${c.estado.name() == 'SOLICITADO' and (firmaEmpleado == null or !firmaEmpleado.firmada)}"
-                  class="en-linea" th:action="@{/prestamos/{id}/firmas(id=${c.id})}" method="post">
+                  class="en-linea" th:action="@{/prestamos/{id}/firmas(id=${c.id})}" method="post"
+                  data-cargando="Generando el documento y enviando el código…" data-cargando-detalle="El código llega por WhatsApp; puede tardar unos segundos.">
                 <button class="btn" type="submit"
                         th:text="${firmaEmpleado == null} ? 'Generar documento y enviar código al empleado' : 'Enviar un código nuevo al empleado'">Enviar código</button>
             </form>

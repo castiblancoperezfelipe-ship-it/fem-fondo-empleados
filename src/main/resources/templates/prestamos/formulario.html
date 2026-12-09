@@ -13,7 +13,8 @@
     </div>
 
     <div class="rejilla rejilla-3-1">
-        <form class="tarjeta" id="form-prestamo" th:action="@{/prestamos}" method="post">
+        <form class="tarjeta" id="form-prestamo" th:action="@{/prestamos}" method="post"
+              data-cargando="Registrando la solicitud…" data-cargando-detalle="Se calcula el plan de pagos de las cuotas.">
             <div class="campos">
                 <div class="campo ancho">
                     <label for="empleadoId">Empleado *</label>

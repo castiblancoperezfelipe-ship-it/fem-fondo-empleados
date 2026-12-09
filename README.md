@@ -143,6 +143,63 @@ Reglas del código: vence a los 10 minutos, sirve una sola vez y, tras 3 intento
 - [`docs/evidencias/firmas-bd.txt`](docs/evidencias/firmas-bd.txt): tabla `firma` en MySQL con códigos, horas de envío y de firma, intentos y estados, más los préstamos, las actualizaciones y los descuentos de nómina.
 - [`docs/evidencias/prestamo-4-firmado.pdf`](docs/evidencias/prestamo-4-firmado.pdf): documento del préstamo firmado por el empleado y la gerente.
 
+## Identidad de marca
+
+FEM es un escenario de práctica: la marca es original y no usa colores, logos ni nombres de empresas reales. Los archivos están en [`docs/marca/`](docs/marca/).
+
+**Logo.** La «F» sólida sobre Verde Pino con una moneda dorada en la esquina: el fondo que guarda el ahorro.
+
+| Isotipo | Isotipo claro | Logo horizontal | Logo en negativo |
+|---|---|---|---|
+| ![Isotipo](docs/marca/isotipo.svg) | ![Isotipo claro](docs/marca/isotipo-claro.svg) | ![Logo horizontal](docs/marca/logo-horizontal.svg) | ![Logo negativo](docs/marca/logo-horizontal-negativo.svg) |
+
+El isotipo también es el favicon (`static/img/isotipo.svg`).
+
+**Paleta** (proporción 60/30/10: neutros / pino / oro).
+
+| Rol | Color | Uso |
+|---|---|---|
+| Pino 900 | `#0B3B35` | Fondos de marca: hero, pie, simulador |
+| Pino 700 | `#0E5A50` | Principal: botones, enlaces, avatares |
+| Pino 50 | `#EFF6F4` | Enlace activo, hover de filas |
+| Oro 500 | `#E9B949` | Solo acento (barritas, moneda, botón del hero); nunca como texto sobre blanco |
+| Oro 700 | `#8A6410` | Oro cuando se usa como texto |
+| Fondo / texto | `#F5F8F7` / `#13201E` | Neutros |
+| Estados | ok `#17663F`, aviso `#835A06`, error `#B42318`, info `#1D5C8F` | Cada uno con su fondo pastel; todos cumplen contraste AA |
+
+Los tokens (`--pino-*`, `--oro-*`, `--e-1`…`--e-8`, radios 8/10/16 y sombras con tinte verde) están en la sección 1 de `estilos.css`.
+
+**Tipografía.** Plus Jakarta Sans (400–800) para toda la interfaz y JetBrains Mono solo para el código OTP.
+
+**Botones.** `.btn` (principal), `.btn-secundario`, `.btn-peligro`, `.btn-chico` y `.btn-bloque`; 44 px de alto, radio 10. Foco con contorno pino y anillo dorado, `:active` baja 1 px y `:disabled` al 50 %. Con `aria-busy="true"` el texto se oculta y aparece un spinner.
+
+![Botón cargando](docs/marca/capturas/boton-cargando-1280.png)
+
+**Pantallas de carga** (`static/js/fem.js`, sin librerías):
+
+- *Barra superior* (`#carga-barra`) al navegar por enlaces internos, tras 120 ms.
+- *Overlay de envío* (`#pantalla-carga`) al enviar un formulario POST, con el texto de `data-cargando` y `data-cargando-detalle`; el botón queda ocupado y se evita el doble envío.
+- *Splash* solo en la primera visita de la sesión.
+- Al volver con «atrás» se limpian spinners y overlays. Se respeta `prefers-reduced-motion`.
+
+| Splash (móvil) | Overlay de envío |
+|---|---|
+| ![Splash](docs/marca/capturas/splash-390.png) | ![Overlay](docs/marca/capturas/carga-1280.png) |
+
+**Capturas a 1280 px y 390 px.**
+
+| Inicio | Empleados (hover) |
+|---|---|
+| ![Inicio](docs/marca/capturas/inicio-1280.png) | ![Empleados](docs/marca/capturas/empleados-hover-1280.png) |
+| ![Inicio móvil](docs/marca/capturas/inicio-390.png) | ![Empleados móvil](docs/marca/capturas/empleados-390.png) |
+
+| Solicitar préstamo | Firmar con código |
+|---|---|
+| ![Solicitar préstamo](docs/marca/capturas/prestamo-nuevo-1280.png) | ![Firmar](docs/marca/capturas/firmar-1280.png) |
+| ![Solicitar préstamo móvil](docs/marca/capturas/prestamo-nuevo-390.png) | ![Firmar móvil](docs/marca/capturas/firmar-390.png) |
+
+El PDF del préstamo firmado usa la misma paleta: encabezados en Pino, fondo `#EFF6F4` y una línea dorada bajo el título.
+
 ## Modelo de datos
 
 ![Modelo entidad-relación](docs/modelo-er.png)
