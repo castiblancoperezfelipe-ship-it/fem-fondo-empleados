@@ -147,7 +147,7 @@ Reglas del código: vence a los 10 minutos, sirve una sola vez y, tras 3 intento
 
 FEM es un escenario de práctica: la marca es original y no usa colores, logos ni nombres de empresas reales. Los archivos están en [`docs/marca/`](docs/marca/).
 
-**Logo.** La «F» sólida sobre Verde Pino con una moneda dorada en la esquina: el fondo que guarda el ahorro.
+**Logo.** La «F» sólida sobre Índigo con una moneda carmesí en la esquina: el fondo que guarda el ahorro.
 
 | Isotipo | Isotipo claro | Logo horizontal | Logo en negativo |
 |---|---|---|---|
@@ -155,21 +155,20 @@ FEM es un escenario de práctica: la marca es original y no usa colores, logos n
 
 El isotipo también es el favicon (`static/img/isotipo.svg`).
 
-**Paleta** (proporción 60/30/10: neutros / pino / oro).
+**Paleta** (proporción 60/30/10: neutros / índigo / carmesí). Estética futurista: encabezado oscuro con filete de luz, retícula y halos en el hero, botones con degradado y brillo.
 
 | Rol | Color | Uso |
 |---|---|---|
-| Pino 900 | `#0B3B35` | Fondos de marca: hero, pie, simulador |
-| Pino 700 | `#0E5A50` | Principal: botones, enlaces, avatares |
-| Pino 50 | `#EFF6F4` | Enlace activo, hover de filas |
-| Oro 500 | `#E9B949` | Solo acento (barritas, moneda, botón del hero); nunca como texto sobre blanco |
-| Oro 700 | `#8A6410` | Oro cuando se usa como texto |
-| Fondo / texto | `#F5F8F7` / `#13201E` | Neutros |
+| Índigo 700 | `#2B2675` | Principal: botones, enlaces, avatares |
+| Índigo 900 / 950 | `#17134F` / `#0F0C33` | Fondos de marca: encabezado, hero, pie, simulador |
+| Carmesí 700 | `#7C0116` | Acento: texto de acento sobre fondo claro |
+| Carmesí 500 / 400 | `#E0294F` / `#FF6B87` | Brillos, barritas, moneda y texto sobre fondos oscuros |
+| Fondo / texto | `#F6F6FB` / `#14122B` | Neutros teñidos de índigo |
 | Estados | ok `#17663F`, aviso `#835A06`, error `#B42318`, info `#1D5C8F` | Cada uno con su fondo pastel; todos cumplen contraste AA |
 
-Los tokens (`--pino-*`, `--oro-*`, `--e-1`…`--e-8`, radios 8/10/16 y sombras con tinte verde) están en la sección 1 de `estilos.css`.
+Los tokens (`--indigo-*`, `--carmesi-*`, `--e-1`…`--e-8`, radios 8/10/16 y sombras con tinte verde) están en la sección 1 de `estilos.css`.
 
-**Tipografía.** *Sea-Dog* (Iconian Fonts, gratuita para uso no comercial) es la voz de marca y se usa **solo en el logotipo y en los títulos de página**; **Plus Jakarta Sans** (400–800) para toda la interfaz, los textos de lectura y las cifras de dinero; JetBrains Mono solo para el código OTP. Las fuentes están en `static/fonts/` (no dependen de Google). La palabra clave del titular del hero va en dorado. El motivo gráfico son las ondas concéntricas de una moneda cayendo al fondo.
+**Tipografía.** *Sea-Dog* (Iconian Fonts, gratuita para uso no comercial) es la voz de marca y se usa **solo en el logotipo y en los títulos de página**; **Plus Jakarta Sans** (400–800) para toda la interfaz, los textos de lectura y las cifras de dinero; JetBrains Mono solo para el código OTP. Las fuentes están en `static/fonts/` (no dependen de Google). La palabra clave del titular del hero va en carmesí neón. El motivo gráfico son las ondas concéntricas de una moneda cayendo al fondo.
 
 **Botones.** `.btn` (principal), `.btn-secundario`, `.btn-peligro`, `.btn-chico` y `.btn-bloque`; 44 px de alto, radio 10. Foco con contorno pino y anillo dorado, `:active` baja 1 px y `:disabled` al 50 %. Con `aria-busy="true"` el texto se oculta y aparece un spinner.
 
@@ -198,7 +197,7 @@ Los tokens (`--pino-*`, `--oro-*`, `--e-1`…`--e-8`, radios 8/10/16 y sombras c
 | ![Solicitar préstamo](docs/marca/capturas/prestamo-nuevo-1280.png) | ![Firmar](docs/marca/capturas/firmar-1280.png) |
 | ![Solicitar préstamo móvil](docs/marca/capturas/prestamo-nuevo-390.png) | ![Firmar móvil](docs/marca/capturas/firmar-390.png) |
 
-El PDF del préstamo firmado usa la misma paleta: encabezados en Pino, fondo `#EFF6F4` y una línea dorada bajo el título.
+El PDF del préstamo firmado usa la misma paleta: encabezados en Índigo, fondo `#F3F2FC` y una línea carmesí bajo el título.
 
 **Mejoras de experiencia.** Línea de progreso del préstamo con «siguiente paso»; código OTP en seis casillas con cuenta regresiva; solicitud con deslizadores, monto formateado y barra de capacidad de pago; modal de confirmación accesible; tareas pendientes en el inicio; tablas que se apilan en móvil; lista de empleados con búsqueda en vivo, filtros y vista de tabla; avisos temporales; migas de pan y barra de navegación inferior en móvil; aviso de modo de prueba; fechas relativas; tema claro y oscuro (botón en el encabezado).
 
