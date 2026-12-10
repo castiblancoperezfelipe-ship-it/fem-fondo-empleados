@@ -5,10 +5,10 @@
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
     <!-- Hero -->
-    <section class="hero" aria-labelledby="hero-titulo">
+    <section class="hero hero-compacto" aria-labelledby="hero-titulo">
         <p class="antetitulo">Fondo de empleados FEM</p>
-        <h1 id="hero-titulo">Ahorra hoy, brilla mañana</h1>
-        <p>Tu ahorro mensual crece con el equipo y te abre la puerta a préstamos con tasas pensadas para ti.</p>
+        <h1 id="hero-titulo">Ahorro que <em>crece</em> contigo</h1>
+        <p>Con tus aportes mensuales el fondo crece para todos, y cuando necesitas un préstamo lo firmas desde el celular con un código por WhatsApp, sin papeles ni filas.</p>
         <div class="acciones">
             <a th:href="@{/aportes}" class="btn btn-secundario">Registrar aporte</a>
             <a th:href="@{/prestamos/nuevo}" class="btn">Solicitar préstamo</a>
@@ -16,6 +16,21 @@
     </section>
 
     <div class="contenedor">
+        <!-- Lo que requiere atención, antes que los números -->
+        <section class="tareas" aria-label="Pendientes" th:if="${pendientes > 0}">
+            <a class="tarea" th:href="@{/prestamos(estado='SOLICITADO')}">
+                <span class="tarea-icono" aria-hidden="true">!</span>
+                <span>
+                    <strong th:text="${pendientes == 1} ? '1 préstamo por aprobar' : ${pendientes} + ' préstamos por aprobar'">1 préstamo por aprobar</strong>
+                    <span class="suave">Esperan las firmas del empleado y del gerente.</span>
+                </span>
+                <span class="tarea-cta">Revisar &rarr;</span>
+            </a>
+        </section>
+        <p class="tarea-ok" th:if="${pendientes == 0}">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Todo al día: no hay préstamos por aprobar.
+        </p>
         <div class="titulo-pagina">
             <h2 class="micro">Resumen del fondo</h2>
         </div>
@@ -99,7 +114,7 @@
                     <tr th:each="ap : ${ultimosAportes}">
                         <td><a th:href="@{/empleados/{id}(id=${ap.empleado.id})}" th:text="${ap.empleado.nombreCompleto}">Nombre</a></td>
                         <td th:text="${ap.tipo.etiqueta}">Tipo</td>
-                        <td class="tabular" th:text="${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">Fecha</td>
+                        <td class="tabular" data-rel th:text="${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">Fecha</td>
                         <td class="num" th:text="'$' + ${#numbers.formatDecimal(ap.valor, 1, 'POINT', 0, 'COMMA')}">$0</td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(ultimosAportes)}"><td colspan="4" class="vacio">Todavía no hay aportes.</td></tr>

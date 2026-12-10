@@ -5,7 +5,7 @@
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
 <div class="contenedor medio">
-    <a th:href="@{/prestamos}" class="volver">&larr; Préstamos</a>
+    <nav class="migas" aria-label="Ruta de navegación"><ol><li><a th:href="@{/}">Inicio</a></li><li><a th:href="@{/prestamos}">Préstamos</a></li><li><span aria-current="page">Solicitar préstamo</span></li></ol></nav>
     <div th:replace="~{fragmentos/base :: alertas}"></div>
     <div class="titulo-pagina">
         <h1>Solicitar préstamo</h1>
@@ -13,10 +13,13 @@
     </div>
 
     <div class="rejilla rejilla-3-1">
-        <form class="tarjeta" id="form-prestamo" th:action="@{/prestamos}" method="post">
+        <form class="tarjeta" id="form-prestamo" th:action="@{/prestamos}" method="post"
+              data-cargando="Registrando la solicitud…" data-cargando-detalle="Se calcula el plan de pagos de las cuotas.">
             <div class="campos">
                 <div class="campo ancho">
                     <label for="empleadoId">Empleado *</label>
+                    <input type="search" id="buscar-empleado" class="buscar-empleado" placeholder="Escribe para buscar por nombre o cargo…"
+                           aria-label="Buscar empleado en la lista" autocomplete="off">
                     <select id="empleadoId" name="empleadoId" required>
                         <option value="" disabled th:selected="${seleccionado == null}">Selecciona…</option>
                         <option th:each="a : ${empleados}" th:value="${a.id}"
@@ -42,19 +45,25 @@
                     </div>
                 </div>
                 <div class="campo">
-                    <label for="monto">Monto *</label>
+                    <div class="campo-cabecera"><label for="monto">Monto *</label><output class="monto-fmt" id="monto-fmt" for="monto"></output></div>
                     <div class="con-prefijo">
                         <span aria-hidden="true">$</span>
                         <input id="monto" name="monto" type="number" min="10000" step="10000" required
                                inputmode="numeric" th:value="${montoPrevio}">
                     </div>
+                    <input type="range" class="rango" id="monto-rango" min="10000" max="80000000" step="10000" value="10000"
+                           aria-label="Ajustar el monto con el deslizador">
                     <span class="ayuda" id="monto-ayuda">Múltiplos de $10.000</span>
+                    <span class="error-campo" id="monto-error" role="alert" hidden></span>
                 </div>
                 <div class="campo">
-                    <label for="plazoMeses">Plazo (meses) *</label>
+                    <div class="campo-cabecera"><label for="plazoMeses">Plazo (meses) *</label><output class="plazo-fmt" id="plazo-fmt" for="plazoMeses"></output></div>
                     <input id="plazoMeses" name="plazoMeses" type="number" min="1"
                            th:value="${plazoPrevio != null ? plazoPrevio : 12}" required>
+                    <input type="range" class="rango" id="plazo-rango" min="1" max="60" step="1" value="12"
+                           aria-label="Ajustar el plazo con el deslizador">
                     <span class="ayuda" id="plazo-ayuda">Elige el tipo de préstamo</span>
+                    <span class="error-campo" id="plazo-error" role="alert" hidden></span>
                 </div>
             </div>
             <div class="campo ancho mt">
@@ -75,6 +84,13 @@
             <h2 id="sim-titulo">Simulación</h2>
             <p class="dato-etiqueta">Cuota mensual estimada</p>
             <p class="dato-valor acento" id="sim-cuota">—</p>
+            <div class="capacidad" id="sim-capacidad" hidden>
+                <p class="capacidad-titulo">Uso de tu capacidad de pago</p>
+                <div class="capacidad-pista" role="img" id="sim-barra" aria-label="Capacidad de pago usada">
+                    <span class="capacidad-comp" id="cap-comp"></span><span class="capacidad-cuota" id="cap-cuota"></span><span class="capacidad-exceso" id="cap-exceso"></span>
+                </div>
+                <p class="capacidad-leyenda"><span id="cap-texto">—</span><span id="cap-pct">—</span></p>
+            </div>
             <dl class="lista-datos">
                 <dt>Total intereses</dt><dd id="sim-intereses">—</dd>
                 <dt>Total a pagar</dt><dd id="sim-total">—</dd>
@@ -95,6 +111,23 @@
     const sel = f.empleadoId, monto = f.monto, plazo = f.plazoMeses, nomina = f.descuentaNomina;
     const peso = v => '$' + Math.round(v).toLocaleString('es-CO');
     const $ = id => document.getElementById(id);
+    const rm = $('monto-rango'), rp = $('plazo-rango');
+
+    // Buscar empleado: filtra las opciones del select mientras se escribe
+    $('buscar-empleado').addEventListener('input', e => {
+        const q = e.target.value.trim().toLowerCase();
+        Array.from(sel.options).forEach(o => {
+            if (!o.value) return;                       // la opción «Selecciona…» siempre queda
+            const coincide = !q || o.textContent.toLowerCase().includes(q);
+            o.hidden = !coincide; o.disabled = !coincide;
+        });
+    });
+    // Los deslizadores escriben en los campos numéricos (que siguen siendo los que viajan en el formulario)
+    rm.addEventListener('input', () => { monto.value = rm.value; });
+    rp.addEventListener('input', () => { plazo.value = rp.value; });
+    // Solo se muestra el error cuando la persona ya tocó el campo
+    let tocado = false;
+    f.addEventListener('input', () => { tocado = true; });
 
     function dato(nombre) {
         const o = sel.options[sel.selectedIndex];
@@ -116,12 +149,17 @@
         const libranza = tipo && tipo.dataset.libranza === 'true';
         if (tipo) {
             plazo.max = plazoMax;
+            rm.max = montoMax; rp.max = plazoMax;
             $('plazo-ayuda').textContent = 'Entre 1 y ' + plazoMax + ' meses';
             $('monto-ayuda').textContent = 'Máximo ' + peso(montoMax) + ' · múltiplos de $10.000';
         }
         // RF-12: la libranza siempre se descuenta por nómina
         if (libranza) nomina.checked = true;
         nomina.disabled = libranza;
+
+        rm.value = monto.value || rm.min; rp.value = plazo.value || rp.min;
+        $('monto-fmt').textContent = P > 0 ? peso(P) : '';
+        $('plazo-fmt').textContent = n >= 1 ? n + (n === 1 ? ' mes' : ' meses') : '';
 
         let cuota = null;
         if (P > 0 && n >= 1) cuota = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
@@ -135,10 +173,34 @@
         $('sim-aviso').textContent = aviso;
         $('sim-aviso').hidden = aviso === '';
         monto.setCustomValidity(aviso);
+        // Error junto al campo que lo causa (monto o plazo)
+        const deP = aviso.startsWith('El plazo');
+        $('monto-error').textContent = (!deP && aviso && tocado) ? aviso : '';
+        $('plazo-error').textContent = (deP && tocado) ? aviso : '';
+        $('monto-error').hidden = !$('monto-error').textContent;
+        $('plazo-error').hidden = !$('plazo-error').textContent;
+        monto.closest('.campo').classList.toggle('con-error', !$('monto-error').hidden);
+        plazo.closest('.campo').classList.toggle('con-error', !$('plazo-error').hidden);
+        monto.setAttribute('aria-invalid', String(!$('monto-error').hidden));
+        plazo.setAttribute('aria-invalid', String(!$('plazo-error').hidden));
 
         if (cuota === null) {
             ['sim-cuota', 'sim-intereses', 'sim-total'].forEach(id => $(id).textContent = '—');
+            $('sim-capacidad').hidden = true;
             return;
+        }
+        // Barra de capacidad: lo ya comprometido + la cuota nueva frente al límite del 50 %
+        const lim = dato('limite'), comp = dato('comprometido');
+        if (lim !== null && lim > 0) {
+            const total = comp + cuota, base = Math.max(lim, total);
+            $('sim-capacidad').hidden = false;
+            $('cap-comp').style.width = Math.min(comp, lim) / base * 100 + '%';
+            $('cap-cuota').style.width = Math.max(0, Math.min(total, lim) - Math.min(comp, lim)) / base * 100 + '%';
+            $('cap-exceso').style.width = Math.max(0, total - lim) / base * 100 + '%';
+            const pct = Math.round(total / lim * 100);
+            $('cap-pct').textContent = pct + ' % del límite';
+            $('cap-texto').textContent = total > lim ? 'Supera el límite' : 'Dentro del límite';
+            $('sim-barra').setAttribute('aria-label', 'Usas el ' + pct + ' % de tu capacidad de pago');
         }
         $('sim-cuota').textContent = peso(cuota);
         $('sim-intereses').textContent = peso(cuota * n - P);

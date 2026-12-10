@@ -5,7 +5,7 @@
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
 <div class="contenedor caja-firma">
-    <a th:href="@{${v.volverA}}" class="volver">&larr; Volver</a>
+    <nav class="migas" aria-label="Ruta de navegación"><ol><li><a th:href="@{/}">Inicio</a></li><li><a th:href="@{${v.volverA}}">Volver al documento</a></li><li><span aria-current="page">Firmar con código</span></li></ol></nav>
     <div th:replace="~{fragmentos/base :: alertas}"></div>
 
     <div class="titulo-pagina">
@@ -37,22 +37,25 @@
     <section class="tarjeta" th:if="${!f.firmada and v.vencida}">
         <p><span class="etiqueta e-VENCIDO">Código vencido</span>
             Este código ya no sirve. Pide uno nuevo y se enviará otra vez por WhatsApp.</p>
-        <form th:action="@{/firmas/{id}/reenviar(id=${f.id})}" method="post">
+        <form th:action="@{/firmas/{id}/reenviar(id=${f.id})}" method="post"
+              data-cargando="Enviando un código nuevo…" data-cargando-detalle="Te llegará por WhatsApp en unos segundos.">
             <button class="btn" type="submit">Enviar un código nuevo</button>
         </form>
     </section>
 
     <!-- Pendiente: se ingresa el código -->
     <section class="tarjeta" th:if="${!f.firmada and !v.vencida}">
-        <form th:action="@{/firmas/{id}(id=${f.id})}" method="post" autocomplete="off">
+        <form th:action="@{/firmas/{id}(id=${f.id})}" method="post" autocomplete="off"
+              data-cargando="Validando tu código…" data-otp-form
+              th:attr="data-vence=${#temporals.format(v.venceEl, 'yyyy-MM-dd HH:mm:ss')},data-ahora=${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd HH:mm:ss')}">
             <div class="campo">
                 <label for="codigo">Código de 6 dígitos</label>
                 <input id="codigo" name="codigo" class="codigo-otp" inputmode="numeric" pattern="[0-9]{6}"
-                       maxlength="6" required autofocus aria-describedby="ayuda-codigo">
+                       maxlength="6" required autofocus autocomplete="one-time-code" aria-describedby="ayuda-codigo">
             </div>
             <p id="ayuda-codigo" class="suave mt">
                 Vence a las <strong class="tabular" th:text="${#temporals.format(v.venceEl, 'HH:mm:ss')}">hora</strong>
-                (dura <span th:text="${minutos}">10</span> minutos).
+                (dura <span th:text="${minutos}">10</span> minutos)<span id="cuenta-atras-caja" hidden> · te quedan <span class="cuenta-atras" id="cuenta-atras"></span></span>.
                 Te <span th:text="${v.intentosRestantes == 1} ? 'queda 1 intento' : 'quedan ' + ${v.intentosRestantes} + ' intentos'">quedan 3 intentos</span>;
                 si fallas todos, se envía un código nuevo.
             </p>
@@ -60,7 +63,8 @@
                 <button class="btn" type="submit">Firmar</button>
             </div>
         </form>
-        <form class="mt" th:action="@{/firmas/{id}/reenviar(id=${f.id})}" method="post">
+        <form class="mt" th:action="@{/firmas/{id}/reenviar(id=${f.id})}" method="post" data-espera-reenvio="30"
+              data-cargando="Enviando un código nuevo…" data-cargando-detalle="Te llegará por WhatsApp en unos segundos.">
             <button class="btn btn-secundario btn-chico" type="submit">No me llegó: enviar otro código</button>
         </form>
         <p class="suave mt" th:if="${simulado}">

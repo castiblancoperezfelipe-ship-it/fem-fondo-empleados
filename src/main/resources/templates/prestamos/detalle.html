@@ -5,7 +5,7 @@
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
 <div class="contenedor">
-    <a th:href="@{/prestamos}" class="volver">&larr; Préstamos</a>
+    <nav class="migas" aria-label="Ruta de navegación"><ol><li><a th:href="@{/}">Inicio</a></li><li><a th:href="@{/prestamos}">Préstamos</a></li><li><span aria-current="page">Préstamo #<span th:text="${c.id}">1</span></span></li></ol></nav>
     <div th:replace="~{fragmentos/base :: alertas}"></div>
     <div class="titulo-pagina">
             <h1>Préstamo #<span th:text="${c.id}">1</span></h1>
@@ -26,11 +26,40 @@
         </div>
         <div class="acciones" th:if="${c.estado.name() == 'SOLICITADO'}">
             <form class="en-linea" th:action="@{/prestamos/{id}/rechazar(id=${c.id})}" method="post"
-                  onsubmit="return confirm('¿Rechazar este préstamo? No se puede deshacer.')">
+                  data-cargando="Rechazando el préstamo…"
+                  th:attr="data-confirmar-titulo='¿Rechazar el préstamo #' + ${c.id} + '?'" data-confirmar="El préstamo queda rechazado y no se puede deshacer. El empleado tendrá que hacer una solicitud nueva." data-confirmar-boton="Rechazar préstamo" data-peligro="true">
                 <button class="btn btn-peligro" type="submit">Rechazar préstamo</button>
             </form>
         </div>
     </div>
+
+    <!-- Línea de progreso: dónde va el préstamo y cuál es el siguiente paso -->
+    <section class="tarjeta mb" aria-label="Progreso del préstamo"
+             th:with="e=${c.estado.name()},
+                      fe=${firmaEmpleado != null and firmaEmpleado.firmada},
+                      fg=${firmaGerente != null and firmaGerente.firmada}">
+        <p class="rechazado-aviso" th:if="${e == 'RECHAZADO'}">Este préstamo fue rechazado y no continúa el proceso.</p>
+        <ol class="pasos" th:unless="${e == 'RECHAZADO'}">
+            <li class="paso paso-hecho">Solicitud</li>
+            <li class="paso" th:classappend="${fe} ? 'paso-hecho' : 'paso-actual'">Firma del empleado</li>
+            <li class="paso" th:classappend="${fg} ? 'paso-hecho' : (${fe} ? 'paso-actual' : '')">Firma del gerente</li>
+            <li class="paso" th:classappend="${e != 'SOLICITADO'} ? 'paso-hecho'">Aprobado</li>
+            <li class="paso" th:classappend="${e == 'PAGADO'} ? 'paso-hecho' : (${e == 'EN_PAGO' or e == 'APROBADO'} ? 'paso-actual' : '')">Pago de cuotas</li>
+        </ol>
+        <div class="siguiente" th:if="${e == 'SOLICITADO'}">
+            <p th:if="${firmaEmpleado == null}">Siguiente paso: enviar el código de firma al empleado.<span class="suave">Se genera el documento y le llega un código por WhatsApp.</span></p>
+            <a class="btn" th:if="${firmaEmpleado == null}" href="#firmas-titulo">Ir a las firmas</a>
+            <p th:if="${firmaEmpleado != null and !fe}">Siguiente paso: el empleado debe ingresar su código.<span class="suave">Vence a los pocos minutos; puedes pedir uno nuevo.</span></p>
+            <a class="btn" th:if="${firmaEmpleado != null and !fe}" th:href="@{/firmas/{id}(id=${firmaEmpleado.id})}">Ingresar código del empleado</a>
+            <p th:if="${fe and firmaGerente != null and !fg}">Siguiente paso: el gerente debe firmar con su código.</p>
+            <a class="btn" th:if="${fe and firmaGerente != null and !fg}" th:href="@{/firmas/{id}(id=${firmaGerente.id})}">Ingresar código del gerente</a>
+            <p th:if="${fe and firmaGerente == null}">Siguiente paso: se envía el código al gerente.</p>
+        </div>
+        <div class="siguiente" th:if="${(e == 'APROBADO' or e == 'EN_PAGO') and c.proximaCuota != null}">
+            <p>Próxima cuota: #<span th:text="${c.proximaCuota.numero}">1</span> · vence <span th:text="${#temporals.format(c.proximaCuota.fechaVencimiento, 'dd/MM/yyyy')}">fecha</span></p>
+            <a class="btn" href="#plan-titulo">Ver plan de pagos</a>
+        </div>
+    </section>
 
     <section class="rejilla rejilla-4 mb" aria-label="Resumen del préstamo">
         <div class="tarjeta kpi">
@@ -107,7 +136,8 @@
         </div>
         <div class="acciones mt">
             <form th:if="${c.estado.name() == 'SOLICITADO' and (firmaEmpleado == null or !firmaEmpleado.firmada)}"
-                  class="en-linea" th:action="@{/prestamos/{id}/firmas(id=${c.id})}" method="post">
+                  class="en-linea" th:action="@{/prestamos/{id}/firmas(id=${c.id})}" method="post"
+                  data-cargando="Generando el documento y enviando el código…" data-cargando-detalle="El código llega por WhatsApp; puede tardar unos segundos.">
                 <button class="btn" type="submit"
                         th:text="${firmaEmpleado == null} ? 'Generar documento y enviar código al empleado' : 'Enviar un código nuevo al empleado'">Enviar código</button>
             </form>
@@ -117,11 +147,11 @@
 
     <section class="tarjeta">
         <div class="tarjeta-titulo">
-            <h2>Plan de pagos</h2>
+            <h2 id="plan-titulo">Plan de pagos</h2>
             <span class="suave" th:if="${c.vigente and c.proximaCuota != null}"
                   th:text="'Próxima cuota: #' + ${c.proximaCuota.numero} + ' · vence ' + ${#temporals.format(c.proximaCuota.fechaVencimiento, 'dd/MM/yyyy')}">Próxima</span>
         </div>
-        <div class="tabla-caja">
+        <div class="tabla-caja" data-filtrable>
             <table>
                 <thead>
                 <tr><th scope="col">#</th><th scope="col">Vence</th><th scope="col" class="num">Cuota</th><th scope="col" class="num">Abono a capital</th>
@@ -151,6 +181,15 @@
                     </td>
                 </tr>
                 </tbody>
+                <tfoot>
+                <tr>
+                    <td colspan="2">Totales del plan</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(#aggregates.sum(c.cuotas.![valorCuota]), 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(#aggregates.sum(c.cuotas.![capital]), 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(#aggregates.sum(c.cuotas.![interes]), 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td colspan="2"></td>
+                </tr>
+                </tfoot>
             </table>
         </div>
     </section>

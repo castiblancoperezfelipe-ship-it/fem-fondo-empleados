@@ -4,6 +4,7 @@ import com.lowagie.text.*;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
+import com.lowagie.text.pdf.draw.LineSeparator;
 import com.rubi.fem.modelo.Cuota;
 import com.rubi.fem.modelo.Firma;
 import com.rubi.fem.modelo.Prestamo;
@@ -26,10 +27,12 @@ public class PdfPrestamoServicio {
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
-    private static final Color MORADO = new Color(0x75, 0x64, 0xB5);
-    private static final Color GRIS = new Color(0xF2, 0xF0, 0xF8);
+    // Identidad FEM: Índigo (principal), Cian (acento) y fondo índigo-50
+    private static final Color INDIGO = new Color(0x2B, 0x26, 0x75);
+    private static final Color CIAN = new Color(0x06, 0xB6, 0xD4);
+    private static final Color FONDO = new Color(0xF3, 0xF2, 0xFC);
 
-    private static final Font TITULO = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, MORADO);
+    private static final Font TITULO = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, INDIGO);
     private static final Font SUBTITULO = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11);
     private static final Font NORMAL = FontFactory.getFont(FontFactory.HELVETICA, 10);
     private static final Font NEGRITA = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10);
@@ -61,6 +64,8 @@ public class PdfPrestamoServicio {
         doc.add(new Paragraph("FEM · Fondo de Empleados", TITULO));
         doc.add(new Paragraph("Documento de préstamo #" + p.getId() + " (pagaré y plan de pagos)", SUBTITULO));
         doc.add(new Paragraph("Generado el " + LocalDateTime.now().format(FECHA_HORA), CHICA));
+        // Línea cian bajo el encabezado
+        doc.add(new Chunk(new LineSeparator(2f, 100f, CIAN, Element.ALIGN_CENTER, -4f)));
         doc.add(Chunk.NEWLINE);
 
         PdfPTable datos = new PdfPTable(new float[]{1.3f, 2f});
@@ -91,7 +96,7 @@ public class PdfPrestamoServicio {
         plan.setHeaderRows(1);
         for (String t : new String[]{"#", "Vence", "Cuota", "Abono capital", "Interés", "Saldo"}) {
             PdfPCell c = new PdfPCell(new Phrase(t, CHICA_NEGRITA));
-            c.setBackgroundColor(MORADO);
+            c.setBackgroundColor(INDIGO);
             c.setPadding(4);
             plan.addCell(c);
         }
@@ -127,13 +132,13 @@ public class PdfPrestamoServicio {
         texto.add(new Phrase("Celular: " + f.getCelularOculto(), CHICA));
         PdfPCell c = new PdfPCell(texto);
         c.setPadding(10);
-        c.setBackgroundColor(GRIS);
+        c.setBackgroundColor(FONDO);
         return c;
     }
 
     private static void fila(PdfPTable t, String etiqueta, String valor) {
         PdfPCell a = new PdfPCell(new Phrase(etiqueta, NEGRITA));
-        a.setBackgroundColor(GRIS);
+        a.setBackgroundColor(FONDO);
         a.setPadding(4);
         t.addCell(a);
         PdfPCell b = new PdfPCell(new Phrase(valor, NORMAL));
