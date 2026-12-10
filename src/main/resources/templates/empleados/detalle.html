@@ -5,7 +5,7 @@
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
     <div class="contenedor">
-        <a th:href="@{/empleados}" class="volver">&larr; Empleados</a>
+        <nav class="migas" aria-label="Ruta de navegación"><ol><li><a th:href="@{/}">Inicio</a></li><li><a th:href="@{/empleados}">Empleados</a></li><li><span aria-current="page" th:text="${a.nombreCompleto}">Empleado</span></li></ol></nav>
         <div th:replace="~{fragmentos/base :: alertas}"></div>
 
         <div class="titulo-pagina">
@@ -22,7 +22,7 @@
             <div class="acciones">
                 <a th:href="@{/empleados/{id}/editar(id=${a.id})}" class="btn btn-secundario">Editar datos</a>
                 <form th:if="${a.activo}" class="en-linea" th:action="@{/empleados/{id}/inactivar(id=${a.id})}" method="post"
-                      onsubmit="return confirm('¿Inactivar a este empleado? No podrá pedir préstamos ni registrar aportes. Su historial se conserva.')">
+                      data-confirmar-titulo="¿Inactivar a este empleado?" data-confirmar="No podrá pedir préstamos ni registrar aportes. Su historial se conserva y podrás reactivarlo cuando quieras." data-confirmar-boton="Inactivar">
                     <button class="btn btn-secundario" type="submit">Inactivar</button>
                 </form>
                 <form th:unless="${a.activo}" class="en-linea" th:action="@{/empleados/{id}/reactivar(id=${a.id})}" method="post">

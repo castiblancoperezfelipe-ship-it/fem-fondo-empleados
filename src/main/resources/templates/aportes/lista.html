@@ -29,7 +29,7 @@
                         <td th:if="${filtrado == null}"><a th:href="@{/empleados/{id}(id=${ap.empleado.id})}" th:text="${ap.empleado.nombreCompleto}">Nombre</a></td>
                         <td><span class="etiqueta" th:classappend="${ap.tipo.name() == 'AHORRO_VOLUNTARIO'} ? 'e-voluntario' : 'e-obligatorio'"
                                   th:text="${ap.tipo.etiqueta}">Tipo</span></td>
-                        <td th:text="${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">Fecha</td>
+                        <td data-rel th:text="${#temporals.format(ap.fecha, 'dd/MM/yyyy')}">Fecha</td>
                         <td class="num" th:text="'$' + ${#numbers.formatDecimal(ap.valor, 1, 'POINT', 0, 'COMMA')}">$0</td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(aportes)}"><td th:colspan="${filtrado == null ? 4 : 3}" class="vacio">No hay aportes registrados. Usa el formulario para registrar el primero.</td></tr>

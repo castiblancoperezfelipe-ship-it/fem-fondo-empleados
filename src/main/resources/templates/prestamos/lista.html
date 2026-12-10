@@ -31,7 +31,7 @@
                 <td><a th:href="@{/prestamos/{id}(id=${c.id})}" th:text="'#' + ${c.id}">1</a></td>
                 <td><a class="enlace-texto" th:href="@{/empleados/{id}(id=${c.empleado.id})}" th:text="${c.empleado.nombreCompleto}">Nombre</a></td>
                 <td th:text="${c.tipo.nombre}">Tipo</td>
-                <td th:text="${#temporals.format(c.fechaSolicitud, 'dd/MM/yyyy')}">fecha</td>
+                <td data-rel th:text="${#temporals.format(c.fechaSolicitud, 'dd/MM/yyyy')}">fecha</td>
                 <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.monto, 1, 'POINT', 0, 'COMMA')}">$0</td>
                 <td>
                     <div class="mini-progreso" th:if="${c.estado.name() != 'SOLICITADO' and c.estado.name() != 'RECHAZADO'}">

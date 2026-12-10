@@ -4,6 +4,8 @@
    2. Barra de progreso al navegar entre páginas (#carga-barra)
    3. Envío de formularios: botón ocupado + overlay (#pantalla-carga)
    4. Limpieza al volver con «atrás» (bfcache)
+   5. Modal de confirmación · 6. Tema oscuro · 7. Avisos (toasts) · 8. Tablas apiladas y filtros
+   9. Fechas relativas · 10. Lista de empleados · 11. Código OTP en casillas
    El marcado de #carga-barra, #pantalla-carga y #splash vive en el
    fragmento «pie» de fragmentos/base.html; los estilos, en estilos.css.
    ===================================================================== */
@@ -154,6 +156,332 @@
 
     window.addEventListener('pagehide', function () {
         clearTimeout(temporizadorPantalla);
+    });
+
+    // -----------------------------------------------------------------
+    // 5. Modal de confirmación (reemplaza a confirm())
+    //    Formularios con data-confirmar="texto" [data-confirmar-titulo] [data-confirmar-boton] [data-peligro]
+    //    Dentro del texto, {campo} se reemplaza por el valor del campo del formulario con ese nombre.
+    // -----------------------------------------------------------------
+    var modal = document.getElementById('confirmar');
+
+    function rellenar(texto, form) {
+        return (texto || '').replace(/\{(\w+)\}/g, function (_, nombre) {
+            var campo = form.elements[nombre];
+            var v = campo && campo.value ? campo.value : '';
+            if (/^\d{4}-\d{2}$/.test(v)) {   // input type="month": 2026-11 → noviembre de 2026
+                var f = new Date(+v.slice(0, 4), +v.slice(5) - 1, 1);
+                return f.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+            }
+            return v;
+        });
+    }
+
+    function pedirConfirmacion(form, boton) {
+        var titulo = rellenar(form.dataset.confirmarTitulo || '¿Confirmar la acción?', form);
+        var texto = rellenar(form.dataset.confirmar, form);
+        if (!modal || typeof modal.showModal !== 'function') {   // navegador sin <dialog>
+            if (window.confirm(titulo + '\n\n' + texto)) reenviar(form, boton);
+            return;
+        }
+        document.getElementById('confirmar-titulo').textContent = titulo;
+        document.getElementById('confirmar-texto').textContent = texto;
+        var aceptar = document.getElementById('confirmar-aceptar');
+        var cancelar = document.getElementById('confirmar-cancelar');
+        aceptar.textContent = form.dataset.confirmarBoton || 'Confirmar';
+        modal.classList.toggle('modal-peligro', form.dataset.peligro === 'true');
+
+        function limpiar() {
+            aceptar.removeEventListener('click', alAceptar);
+            cancelar.removeEventListener('click', alCancelar);
+            modal.removeEventListener('cancel', alCancelar);
+            modal.removeEventListener('click', alFondo);
+        }
+        function alAceptar() { limpiar(); modal.close(); reenviar(form, boton); }
+        function alCancelar() { limpiar(); if (modal.open) modal.close(); }
+        function alFondo(e) { if (e.target === modal) alCancelar(); }   // clic en el fondo oscuro
+        aceptar.addEventListener('click', alAceptar);
+        cancelar.addEventListener('click', alCancelar);
+        modal.addEventListener('cancel', alCancelar);                     // tecla Esc
+        modal.addEventListener('click', alFondo);
+        modal.showModal();
+        cancelar.focus();                                                 // el foco empieza en la opción segura
+    }
+
+    function reenviar(form, boton) {
+        form.dataset.confirmado = '1';
+        if (form.requestSubmit) form.requestSubmit(boton && boton.form === form ? boton : undefined);
+        else form.submit();
+    }
+
+    // Fase de captura: corre antes que el manejo de carga (sección 3)
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!(form instanceof HTMLFormElement) || !form.dataset.confirmar) return;
+        if (form.dataset.confirmado) { delete form.dataset.confirmado; return; }   // ya confirmó
+        e.preventDefault();
+        pedirConfirmacion(form, e.submitter);
+    }, true);
+
+    // -----------------------------------------------------------------
+    // 6. Tema claro / oscuro
+    // -----------------------------------------------------------------
+    var botonTema = document.getElementById('tema-btn');
+    function pintarTema() {
+        var oscuro = html.getAttribute('data-tema') === 'oscuro';
+        if (botonTema) {
+            botonTema.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+            botonTema.setAttribute('aria-pressed', String(oscuro));
+        }
+    }
+    if (botonTema) {
+        botonTema.addEventListener('click', function () {
+            var nuevo = html.getAttribute('data-tema') === 'oscuro' ? 'claro' : 'oscuro';
+            html.setAttribute('data-tema', nuevo);
+            try { localStorage.setItem('fem-tema', nuevo); } catch (e) { /* sin almacenamiento */ }
+            pintarTema();
+        });
+    }
+    pintarTema();
+
+    // -----------------------------------------------------------------
+    // 7. Avisos temporales (toasts): los mensajes de éxito salen solos; los de error se quedan
+    // -----------------------------------------------------------------
+    var contenedorAvisos = document.getElementById('avisos');
+    document.querySelectorAll('.alerta-ok').forEach(function (aviso) {
+        if (!contenedorAvisos) return;
+        contenedorAvisos.appendChild(aviso);
+        var cerrar = document.createElement('button');
+        cerrar.type = 'button'; cerrar.className = 'aviso-cerrar';
+        cerrar.setAttribute('aria-label', 'Cerrar aviso'); cerrar.innerHTML = '&times;';
+        aviso.appendChild(cerrar);
+        var t;
+        function quitar() {
+            clearTimeout(t);
+            aviso.classList.add('aviso-sale');
+            setTimeout(function () { aviso.remove(); }, 260);
+        }
+        function armar() { clearTimeout(t); t = setTimeout(quitar, 7000); }
+        cerrar.addEventListener('click', quitar);
+        aviso.addEventListener('mouseenter', function () { clearTimeout(t); });
+        aviso.addEventListener('mouseleave', armar);
+        aviso.addEventListener('focusin', function () { clearTimeout(t); });
+        aviso.addEventListener('focusout', armar);
+        armar();
+    });
+
+    // -----------------------------------------------------------------
+    // 8. Tablas: etiquetas para apilarlas en móvil
+    // -----------------------------------------------------------------
+    document.querySelectorAll('.tabla-caja table').forEach(function (tabla) {
+        var cabecera = tabla.querySelectorAll('thead th');
+        if (!cabecera.length) return;
+        var etiquetas = [];
+        cabecera.forEach(function (th) {
+            for (var i = 0; i < th.colSpan; i++) etiquetas.push(th.textContent.trim());
+        });
+        tabla.querySelectorAll('tbody tr, tfoot tr').forEach(function (fila) {
+            var col = 0;
+            Array.prototype.forEach.call(fila.cells, function (celda) {
+                if (celda.colSpan === 1 && etiquetas[col]) celda.setAttribute('data-label', etiquetas[col]);
+                col += celda.colSpan;
+            });
+        });
+        tabla.classList.add('tabla-apilable');
+    });
+
+    // Plan de pagos: filtro Todas / Pagadas / Pendientes
+    document.querySelectorAll('.tabla-caja[data-filtrable]').forEach(function (caja) {
+        var filas = Array.prototype.slice.call(caja.querySelectorAll('tbody tr'));
+        var pagadas = filas.filter(function (f) { return f.classList.contains('fila-pagada'); }).length;
+        if (!pagadas || pagadas === filas.length) return;   // sin nada que filtrar
+        var barra = document.createElement('div');
+        barra.className = 'herramientas-tabla';
+        barra.innerHTML = '<div class="filtros" role="group" aria-label="Filtrar cuotas">' +
+            '<button type="button" class="activo" data-f="todas" aria-pressed="true">Todas (' + filas.length + ')</button>' +
+            '<button type="button" data-f="pagadas" aria-pressed="false">Pagadas (' + pagadas + ')</button>' +
+            '<button type="button" data-f="pendientes" aria-pressed="false">Pendientes (' + (filas.length - pagadas) + ')</button></div>';
+        caja.parentNode.insertBefore(barra, caja);
+        barra.addEventListener('click', function (e) {
+            var b = e.target.closest('button[data-f]');
+            if (!b) return;
+            barra.querySelectorAll('button').forEach(function (x) {
+                var on = x === b; x.classList.toggle('activo', on); x.setAttribute('aria-pressed', String(on));
+            });
+            filas.forEach(function (f) {
+                var pagada = f.classList.contains('fila-pagada');
+                f.hidden = (b.dataset.f === 'pagadas' && !pagada) || (b.dataset.f === 'pendientes' && pagada);
+            });
+        });
+    });
+
+    // -----------------------------------------------------------------
+    // 9. Fechas relativas: td[data-rel] con dd/MM/yyyy → «hace 3 días» (la fecha exacta queda en el title)
+    // -----------------------------------------------------------------
+    document.querySelectorAll('[data-rel]').forEach(function (el) {
+        var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(el.textContent.trim());
+        if (!m) return;
+        var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+        var dias = Math.round((hoy - new Date(+m[3], +m[2] - 1, +m[1])) / 86400000);
+        var rel = null;
+        if (dias === 0) rel = 'hoy';
+        else if (dias === 1) rel = 'ayer';
+        else if (dias === -1) rel = 'mañana';
+        else if (dias > 1 && dias <= 30) rel = 'hace ' + dias + ' días';
+        else if (dias < -1 && dias >= -30) rel = 'en ' + (-dias) + ' días';
+        else if (dias > 30 && dias <= 365) { var mes = Math.floor(dias / 30); rel = 'hace ' + mes + (mes === 1 ? ' mes' : ' meses'); }
+        if (rel) { el.title = el.textContent.trim(); el.textContent = rel; }
+    });
+
+    // -----------------------------------------------------------------
+    // 10. Lista de empleados: búsqueda en vivo, filtros y vista tarjetas/tabla
+    // -----------------------------------------------------------------
+    var lista = document.getElementById('lista-empleados');
+    if (lista) {
+        var herramientas = lista.querySelector('[data-herramientas]');
+        var elementos = lista.querySelectorAll('[data-texto]');
+        var cuantos = document.getElementById('conteo-lista');
+        var sinResultados = document.getElementById('lista-sin-resultados');
+        var campoBusqueda = document.getElementById('q');
+        var filtro = 'todos';
+        var total = lista.querySelectorAll('li[data-texto]').length;
+
+        herramientas.hidden = false;
+        function aplicar() {
+            var q = campoBusqueda ? campoBusqueda.value.trim().toLowerCase() : '';
+            var visibles = 0;
+            elementos.forEach(function (el) {
+                var okTexto = !q || el.dataset.texto.indexOf(q) !== -1;
+                var okFiltro = filtro === 'todos' ||
+                    (filtro === 'activos' && el.dataset.activo === 'true') ||
+                    (filtro === 'afiliados' && el.dataset.afiliado === 'true') ||
+                    (filtro === 'sin-afiliar' && el.dataset.afiliado !== 'true');
+                el.hidden = !(okTexto && okFiltro);
+                if (el.tagName === 'LI' && !el.hidden) visibles++;
+            });
+            var filtrando = q || filtro !== 'todos';
+            cuantos.hidden = !filtrando;
+            cuantos.textContent = 'Mostrando ' + visibles + ' de ' + total + (total === 1 ? ' empleado' : ' empleados');
+            sinResultados.hidden = visibles !== 0;
+        }
+        herramientas.addEventListener('click', function (e) {
+            var f = e.target.closest('button[data-filtro]');
+            var v = e.target.closest('button[data-vista-btn]');
+            if (f) {
+                filtro = f.dataset.filtro;
+                herramientas.querySelectorAll('button[data-filtro]').forEach(function (b) {
+                    var on = b === f; b.classList.toggle('activo', on); b.setAttribute('aria-pressed', String(on));
+                });
+                aplicar();
+            }
+            if (v) { fijarVista(v.dataset.vistaBtn); try { localStorage.setItem('fem-vista-empleados', v.dataset.vistaBtn); } catch (err) { /* ok */ } }
+        });
+        function fijarVista(vista) {
+            lista.setAttribute('data-vista', vista);
+            herramientas.querySelectorAll('button[data-vista-btn]').forEach(function (b) {
+                b.setAttribute('aria-pressed', String(b.dataset.vistaBtn === vista));
+            });
+        }
+        var guardada = null;
+        try { guardada = localStorage.getItem('fem-vista-empleados'); } catch (err) { /* ok */ }
+        fijarVista(guardada === 'tabla' ? 'tabla' : 'tarjetas');
+        if (campoBusqueda) campoBusqueda.addEventListener('input', aplicar);
+    }
+
+    // -----------------------------------------------------------------
+    // 11. Código OTP en seis casillas, cuenta regresiva y espera para reenviar
+    // -----------------------------------------------------------------
+    var formOtp = document.querySelector('[data-otp-form]');
+    if (formOtp) {
+        var original = formOtp.querySelector('.codigo-otp');
+        var casillas = [];
+        var caja = document.createElement('div');
+        caja.className = 'otp'; caja.setAttribute('role', 'group'); caja.setAttribute('aria-label', 'Código de 6 dígitos');
+        for (var k = 0; k < 6; k++) {
+            var c = document.createElement('input');
+            c.type = 'text'; c.inputMode = 'numeric'; c.className = 'otp-casilla';
+            c.autocomplete = k === 0 ? 'one-time-code' : 'off';
+            c.setAttribute('aria-label', 'Dígito ' + (k + 1) + ' de 6');
+            casillas.push(c); caja.appendChild(c);
+        }
+        original.parentNode.insertBefore(caja, original.nextSibling);
+        formOtp.classList.add('otp-activo');
+
+        function leer() { return casillas.map(function (x) { return x.value; }).join(''); }
+        function sincronizar() {
+            original.value = leer();
+            casillas.forEach(function (x) { x.classList.toggle('llena', x.value !== ''); });
+            if (original.value.length === 6 && !formOtp.dataset.enviando) {
+                var boton = formOtp.querySelector('button[type="submit"]');
+                setTimeout(function () { if (formOtp.requestSubmit) formOtp.requestSubmit(boton); else formOtp.submit(); }, 180);
+            }
+        }
+        function repartir(texto, desde) {
+            var d = (texto || '').replace(/\D/g, '');
+            for (var i = 0; i < d.length && desde + i < 6; i++) casillas[desde + i].value = d[i];
+            var sig = Math.min(desde + d.length, 5);
+            casillas[sig].focus();
+            sincronizar();
+        }
+        casillas.forEach(function (c, i) {
+            c.addEventListener('input', function () {
+                var d = c.value.replace(/\D/g, '');
+                c.value = '';
+                if (d) repartir(d, i);       // soporta escribir un dígito, pegar o autocompletar el código entero
+                else sincronizar();
+            });
+            c.addEventListener('keydown', function (e) {
+                if (e.key === 'Backspace' && !c.value && i > 0) { casillas[i - 1].value = ''; casillas[i - 1].focus(); sincronizar(); e.preventDefault(); }
+                else if (e.key === 'ArrowLeft' && i > 0) { casillas[i - 1].focus(); e.preventDefault(); }
+                else if (e.key === 'ArrowRight' && i < 5) { casillas[i + 1].focus(); e.preventDefault(); }
+            });
+            c.addEventListener('paste', function (e) {
+                e.preventDefault();
+                repartir((e.clipboardData || window.clipboardData).getData('text'), 0);
+            });
+            c.addEventListener('focus', function () { c.select(); });
+        });
+        original.addEventListener('focus', function () {   // el label o el autofocus apuntan al campo oculto
+            var vacia = casillas.filter(function (x) { return !x.value; })[0] || casillas[5];
+            vacia.focus();
+        });
+        casillas[0].focus();
+
+        // Cuenta regresiva (los segundos restantes los calcula el servidor)
+        function aFecha(t) { var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null; }
+        var dVence = aFecha(formOtp.dataset.vence), dAhora = aFecha(formOtp.dataset.ahora);
+        var segundos = dVence && dAhora ? Math.max(0, Math.round((dVence - dAhora) / 1000)) : NaN;   // diferencia medida con el reloj del servidor
+        var etiquetaCuenta = document.getElementById('cuenta-atras');
+        var cajaCuenta = document.getElementById('cuenta-atras-caja');
+        if (!isNaN(segundos) && etiquetaCuenta) {
+            var fin = Date.now() + segundos * 1000;
+            cajaCuenta.hidden = false;
+            var reloj = setInterval(function () {
+                var resto = Math.max(0, Math.round((fin - Date.now()) / 1000));
+                etiquetaCuenta.textContent = Math.floor(resto / 60) + ':' + ('0' + (resto % 60)).slice(-2);
+                etiquetaCuenta.classList.toggle('poco', resto <= 60);
+                if (resto === 0) {
+                    clearInterval(reloj);
+                    casillas.forEach(function (x) { x.disabled = true; });
+                    setTimeout(function () { location.reload(); }, 900);   // el servidor muestra el estado «vencido»
+                }
+            }, 500);
+            etiquetaCuenta.textContent = Math.floor(segundos / 60) + ':' + ('0' + (segundos % 60)).slice(-2);
+        }
+    }
+
+    // «No me llegó»: se habilita tras una espera para evitar mensajes repetidos
+    document.querySelectorAll('form[data-espera-reenvio]').forEach(function (form) {
+        var boton = form.querySelector('button[type="submit"]');
+        var texto = boton.textContent;
+        var resto = parseInt(form.dataset.esperaReenvio, 10);
+        boton.disabled = true;
+        var t = setInterval(function () {
+            resto--;
+            if (resto <= 0) { clearInterval(t); boton.disabled = false; boton.textContent = texto; }
+            else boton.textContent = texto + ' (' + resto + ' s)';
+        }, 1000);
+        boton.textContent = texto + ' (' + resto + ' s)';
     });
 
     // -----------------------------------------------------------------

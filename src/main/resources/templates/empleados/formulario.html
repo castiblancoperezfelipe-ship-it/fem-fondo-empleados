@@ -5,7 +5,7 @@
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
 <div class="contenedor medio">
-    <a th:href="${empleado.id == null} ? @{/empleados} : @{/empleados/{id}(id=${empleado.id})}" class="volver">&larr; Volver</a>
+    <nav class="migas" aria-label="Ruta de navegación"><ol><li><a th:href="@{/}">Inicio</a></li><li><a th:href="@{/empleados}">Empleados</a></li><li><span aria-current="page" th:text="${empleado.id == null} ? 'Registrar' : 'Editar'">Registrar</span></li></ol></nav>
     <div class="titulo-pagina">
         <h1 th:text="${empleado.id == null} ? 'Registrar empleado' : 'Editar empleado'">Registrar empleado</h1>
         <p class="sub">Los campos con * son obligatorios</p>
