@@ -27,9 +27,9 @@ public class PdfPrestamoServicio {
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
-    // Identidad FEM: Índigo (principal), Carmesí (acento) y fondo índigo-50
+    // Identidad FEM: Índigo (principal), Cian (acento) y fondo índigo-50
     private static final Color INDIGO = new Color(0x2B, 0x26, 0x75);
-    private static final Color CARMESI = new Color(0x7C, 0x01, 0x16);
+    private static final Color CIAN = new Color(0x06, 0xB6, 0xD4);
     private static final Color FONDO = new Color(0xF3, 0xF2, 0xFC);
 
     private static final Font TITULO = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, INDIGO);
@@ -64,8 +64,8 @@ public class PdfPrestamoServicio {
         doc.add(new Paragraph("FEM · Fondo de Empleados", TITULO));
         doc.add(new Paragraph("Documento de préstamo #" + p.getId() + " (pagaré y plan de pagos)", SUBTITULO));
         doc.add(new Paragraph("Generado el " + LocalDateTime.now().format(FECHA_HORA), CHICA));
-        // Línea carmesí bajo el encabezado
-        doc.add(new Chunk(new LineSeparator(2f, 100f, CARMESI, Element.ALIGN_CENTER, -4f)));
+        // Línea cian bajo el encabezado
+        doc.add(new Chunk(new LineSeparator(2f, 100f, CIAN, Element.ALIGN_CENTER, -4f)));
         doc.add(Chunk.NEWLINE);
 
         PdfPTable datos = new PdfPTable(new float[]{1.3f, 2f});

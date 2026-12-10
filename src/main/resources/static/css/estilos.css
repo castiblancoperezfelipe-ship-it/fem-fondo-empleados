@@ -1,7 +1,7 @@
 /* =====================================================================
    FEM · FONDO DE EMPLEADOS
-   Hoja de estilos única (sin frameworks). Identidad: Índigo + Carmesí, estética futurista.
-   Proporción 60/30/10: neutros / índigo / carmesí.
+   Hoja de estilos única (sin frameworks). Identidad: Índigo + Cian, estética futurista.
+   Proporción 60/30/10: neutros / índigo / cian.
    Secciones:
      1. Tokens            10. Filtros y chips
      2. Base              11. Formularios, buscador y simulador
@@ -30,13 +30,13 @@
     --indigo-100: #E4E2F8;
     --indigo-50:  #F3F2FC;
 
-    /* Carmesí (acento): 700 = #7C0116. El 500/400 son para brillos y detalles, nunca texto chico sobre blanco */
-    --carmesi-700: #7C0116;
-    --carmesi-600: #B01535;
-    --carmesi-500: #E0294F;
-    --carmesi-400: #FF6B87;
-    --carmesi-100: #F8D2DA;
-    --carmesi-50:  #FDEEF1;
+    /* Cian (acento): 700 sirve de texto sobre fondo claro (AA); 400/500 son brillos y texto sobre fondos oscuros */
+    --cian-700: #0E7490;
+    --cian-600: #0891B2;
+    --cian-500: #06B6D4;
+    --cian-400: #22D3EE;
+    --cian-100: #CFFAFE;
+    --cian-50:  #ECFEFF;
 
     /* Neutros (teñidos de índigo) */
     --fondo:         #F6F6FB;
@@ -63,12 +63,12 @@
     --lila-oscuro: var(--indigo-800);
     --lila-texto: var(--indigo-700);
     --lila-suave: var(--indigo-50);
-    --rosa: var(--carmesi-500);
-    --rosa-suave: var(--carmesi-50);
+    --rosa: var(--cian-500);
+    --rosa-suave: var(--cian-50);
     --salvia-fondo: var(--ok-fondo);     --salvia-texto: var(--ok-texto);
     --ambar-fondo: var(--aviso-fondo);   --ambar-texto: var(--aviso-texto);
     --degradado: linear-gradient(135deg, var(--indigo-50), var(--indigo-100));
-    --neon: 0 0 0 1px rgba(139, 133, 240, .35), 0 10px 34px rgba(91, 84, 201, .4);   /* brillo futurista */
+    --neon: 0 0 0 1px rgba(139, 133, 240, .3), 0 8px 24px rgba(91, 84, 201, .25);   /* brillo futurista */
 
     /* Tipografía */
     --fuente: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -90,8 +90,8 @@
     --sombra-2: 0 4px 14px rgba(15, 12, 51, .08);
     --sombra-3: 0 14px 34px rgba(15, 12, 51, .14);
 
-    /* Anillo de foco carmesí (siempre va acompañado de un contorno índigo) */
-    --foco: 0 0 0 3px rgba(255, 107, 135, .45);
+    /* Anillo de foco cian (siempre va acompañado de un contorno índigo) */
+    --foco: 0 0 0 3px rgba(34, 211, 238, .45);
 
     /* Tokens semánticos (cambian con el tema; los colores de marca de arriba no) */
     --superficie: #FFFFFF;                 /* tarjetas, inputs, encabezado */
@@ -120,7 +120,7 @@
     --tono-suave: rgba(139, 133, 240, .16);                 --marca-texto: #FFFFFF;
     --velo: rgba(10, 9, 30, .94);
     --indigo-100: #26245A;      --indigo-200: #B3AFEA;
-    --carmesi-50: #2E0A14;      --carmesi-700: #FF8FA5;     --carmesi-100: #5A1626;
+    --cian-50: #082A33;      --cian-700: #67E8F9;     --cian-100: #0E4A58;
     --ok-fondo: #12342A;        --ok-texto: #7FD8A8;        --ok-borde: #1F5A47;
     --aviso-fondo: #33290F;     --aviso-texto: #F0C766;     --aviso-borde: #5E4A17;
     --error-fondo: #3A1A18;     --error-texto: #FF9C92;     --error-borde: #6B2B27;
@@ -160,7 +160,7 @@ body {
 a { color: var(--enlace); text-decoration: none; text-underline-offset: 4px; }
 a:hover { text-decoration: underline; }
 
-/* Foco visible: contorno índigo (contraste) + halo carmesí (marca) */
+/* Foco visible: contorno índigo (contraste) + halo cian (marca) */
 :focus-visible {
     outline: 2px solid var(--enlace);
     outline-offset: 2px;
@@ -200,7 +200,7 @@ h2 { font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -.01e
     color: var(--texto-suave);
     margin: 0;
 }
-.antetitulo { color: var(--carmesi-700); margin-bottom: var(--e-3); }
+.antetitulo { color: var(--cian-700); margin-bottom: var(--e-3); }
 
 /* ---------------------------------------------------------------------
    3. Encabezado: sticky, blanco, logo a la izquierda y menú en píldoras
@@ -280,7 +280,7 @@ main { flex: 1; width: 100%; }
     width: 36px; height: 4px;
     margin: var(--e-3) auto 0;
     border-radius: 2px;
-    background: var(--carmesi-500);
+    background: var(--cian-500);
 }
 .titulo-pagina .sub {
     color: var(--texto-suave);
@@ -312,7 +312,7 @@ main { flex: 1; width: 100%; }
 .hero {
     background:
         radial-gradient(900px 420px at 88% -12%, rgba(91, 84, 201, .6), transparent 62%),
-        radial-gradient(700px 360px at 4% 115%, rgba(224, 41, 79, .32), transparent 62%),
+        radial-gradient(700px 360px at 4% 115%, rgba(6, 182, 212, .32), transparent 62%),
         linear-gradient(180deg, var(--indigo-800), var(--indigo-950));
 }
 .hero::before, .hero::after { content: ""; position: absolute; pointer-events: none; z-index: -1; }
@@ -327,10 +327,10 @@ main { flex: 1; width: 100%; }
 }
 .hero::after {
     width: 620px; height: 620px; right: -200px; top: -310px; border-radius: 50%;
-    background: repeating-radial-gradient(circle at center, rgba(255, 107, 135, .22) 0 1.5px, transparent 1.5px 40px);
+    background: repeating-radial-gradient(circle at center, rgba(34, 211, 238, .22) 0 1.5px, transparent 1.5px 40px);
 }
-.hero .antetitulo { color: var(--carmesi-400); text-shadow: 0 0 18px rgba(255, 107, 135, .55); }
-.hero h1 em { font-style: normal; font-weight: 400; color: var(--carmesi-400); text-shadow: 0 0 24px rgba(255, 107, 135, .6); }
+.hero .antetitulo { color: var(--cian-400); }
+.hero h1 em { font-style: normal; font-weight: 400; color: var(--cian-400); text-shadow: 0 0 24px rgba(34, 211, 238, .6); }
 .hero h1 {
     font-size: clamp(26px, 4.4vw, 44px);
     font-weight: 400;
@@ -348,8 +348,8 @@ main { flex: 1; width: 100%; }
 }
 .hero p.antetitulo { font-size: 12px; margin: 0 auto var(--e-4); }
 .hero .acciones { justify-content: center; }
-.hero .btn { background: var(--carmesi-600); border-color: var(--carmesi-500); color: #fff; box-shadow: 0 0 22px rgba(224, 41, 79, .45); }
-.hero .btn:hover { background: var(--carmesi-500); border-color: var(--carmesi-400); box-shadow: 0 0 30px rgba(255, 107, 135, .6); }
+.hero .btn { background: var(--cian-500); border-color: var(--cian-400); color: var(--indigo-950); box-shadow: 0 0 22px rgba(6, 182, 212, .45); }
+.hero .btn:hover { background: var(--cian-400); border-color: var(--cian-100); box-shadow: 0 0 30px rgba(34, 211, 238, .6); }
 .hero .btn-secundario { background: transparent; border-color: var(--blanco); color: var(--blanco); }
 .hero .btn-secundario:hover { background: rgba(255, 255, 255, .12); border-color: var(--blanco); }
 .hero :focus-visible { outline-color: var(--blanco); }
@@ -393,7 +393,7 @@ main { flex: 1; width: 100%; }
     content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
     background: var(--primario);
 }
-.kpi:first-child::before { background: var(--carmesi-500); }
+.kpi:first-child::before { background: var(--cian-500); }
 .kpi-enlace:hover {
     text-decoration: none;
     border-color: var(--indigo-200);
@@ -473,7 +473,7 @@ main { flex: 1; width: 100%; }
     border-radius: 50%;
     animation: girar .7s linear infinite;
 }
-.hero .btn { --spin: #fff; --spin-pista: rgba(255, 255, 255, .3); }
+.hero .btn { --spin: var(--indigo-950); --spin-pista: rgba(15, 12, 51, .25); }
 .hero .btn-secundario { --spin: var(--blanco); --spin-pista: rgba(255, 255, 255, .3); }
 
 .btn-icono {
@@ -533,9 +533,9 @@ td a, td .etiqueta { white-space: nowrap; }   /* nombres en una línea; la tabla
 .resumen-lista strong { color: var(--texto); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .fila-pagada td { color: var(--texto-suave); }
-.fila-proxima { background: var(--carmesi-50); }
-.fila-proxima:hover { background: var(--carmesi-50) !important; }
-.fila-proxima td:first-child { box-shadow: inset 3px 0 0 var(--carmesi-500); font-weight: 600; }
+.fila-proxima { background: var(--cian-50); }
+.fila-proxima:hover { background: var(--cian-50) !important; }
+.fila-proxima td:first-child { box-shadow: inset 3px 0 0 var(--cian-500); font-weight: 600; }
 .celda-estado { white-space: nowrap; }
 .celda-estado > * + * { margin-left: 6px; }
 
@@ -566,14 +566,14 @@ td a, td .etiqueta { white-space: nowrap; }   /* nombres en una línea; la tabla
 .e-inactivo    { background: var(--gris-fondo);   color: var(--gris-texto); }
 .e-vencida     { background: var(--error-fondo);  color: var(--error-texto); }
 .e-obligatorio { background: var(--gris-fondo);   color: var(--gris-texto); }
-.e-voluntario  { background: var(--carmesi-50);       color: var(--carmesi-700); }
+.e-voluntario  { background: var(--cian-50);       color: var(--cian-700); }
 .e-PENDIENTE, .e-PENDIENTE_FIRMA { background: var(--aviso-fondo); color: var(--aviso-texto); }
 .e-FIRMADO, .e-APLICADA          { background: var(--ok-fondo);    color: var(--ok-texto); }
 .e-VENCIDO, .e-CANCELADA         { background: var(--gris-fondo);  color: var(--gris-texto); }
 
 .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; vertical-align: 1px; }
 .p-0 { background: var(--primario); }
-.p-1 { background: var(--carmesi-500); }
+.p-1 { background: var(--cian-500); }
 .p-2 { background: var(--indigo-500); }
 .p-3 { background: var(--info-texto); }
 
@@ -739,7 +739,7 @@ input:disabled, select:disabled { background: var(--fondo-alt); color: var(--tex
 }
 .opcion input:focus-visible + .opcion-cuerpo { outline: 2px solid var(--enlace); outline-offset: 2px; box-shadow: var(--foco); }
 
-/* Simulador de préstamo: tarjeta índigo con la cuota grande en carmesí neón */
+/* Simulador de préstamo: tarjeta índigo con la cuota grande en cian neón */
 .simulador {
     background: var(--indigo-900); border-color: var(--indigo-900);
     box-shadow: var(--sombra-3);
@@ -748,7 +748,7 @@ input:disabled, select:disabled { background: var(--fondo-alt); color: var(--tex
 .simulador h2 { font-family: var(--fuente); font-weight: 700; color: var(--indigo-200); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 .simulador .dato-etiqueta { color: var(--indigo-200); }
 .simulador .dato-valor { font-size: 42px; font-weight: 800; margin-bottom: var(--e-5); }
-.simulador .dato-valor.acento { color: var(--carmesi-400); text-shadow: 0 0 22px rgba(255, 107, 135, .5); }
+.simulador .dato-valor.acento { color: var(--cian-400); text-shadow: 0 0 22px rgba(34, 211, 238, .5); }
 .simulador .lista-datos dt { color: var(--indigo-200); }
 .simulador .lista-datos dd { color: var(--blanco); }
 .simulador .suave { color: var(--indigo-200); }
@@ -893,7 +893,7 @@ input:disabled, select:disabled { background: var(--fondo-alt); color: var(--tex
    16. Pie de página
    --------------------------------------------------------------------- */
 .pie {
-    border-top: 3px solid var(--carmesi-500);
+    border-top: 3px solid var(--cian-500);
     background: var(--indigo-900);
     color: var(--indigo-200);
     padding: var(--e-6) var(--e-5);
@@ -903,17 +903,17 @@ input:disabled, select:disabled { background: var(--fondo-alt); color: var(--tex
 }
 .pie-isotipo { width: 32px; height: 32px; flex-shrink: 0; }
 .pie > p { margin: 0; font-size: 13px; color: var(--indigo-200); }
-.pie a { color: var(--carmesi-400); font-weight: 600; }
-.pie :focus-visible { outline-color: var(--carmesi-400); }
+.pie a { color: var(--cian-400); font-weight: 600; }
+.pie :focus-visible { outline-color: var(--cian-400); }
 
 /* ---------------------------------------------------------------------
    17. Pantallas de carga: barra superior, overlay de envío y splash
    --------------------------------------------------------------------- */
-/* Barra fija de 3 px (índigo → carmesí) al navegar entre páginas */
+/* Barra fija de 3 px (índigo → cian) al navegar entre páginas */
 #carga-barra {
     position: fixed; top: 0; left: 0; z-index: 150;
     width: 0; height: 3px;
-    background: linear-gradient(90deg, var(--indigo-500), var(--carmesi-500));
+    background: linear-gradient(90deg, var(--indigo-500), var(--cian-500));
     border-radius: 0 3px 3px 0;
     opacity: 0; pointer-events: none;
 }
@@ -933,7 +933,7 @@ input:disabled, select:disabled { background: var(--fondo-alt); color: var(--tex
     position: absolute; inset: -16px;
     border-radius: 50%;
     border: 3px solid var(--indigo-100);
-    border-top-color: var(--carmesi-500);
+    border-top-color: var(--cian-500);
     animation: girar 1s linear infinite;
 }
 
@@ -962,7 +962,7 @@ input:disabled, select:disabled { background: var(--fondo-alt); color: var(--tex
 html.con-splash body { visibility: hidden; }
 html.con-splash #splash { display: flex; visibility: visible; }
 #splash.saliendo { opacity: 0; }
-#splash .carga-anillo { border-color: rgba(255, 255, 255, .14); border-top-color: var(--carmesi-500); }
+#splash .carga-anillo { border-color: rgba(255, 255, 255, .14); border-top-color: var(--cian-500); }
 .splash-titulo { margin: 0; font-family: var(--fuente-titulos); font-size: 48px; font-weight: 400; letter-spacing: -.03em; color: var(--blanco); line-height: 1.1; }
 .splash-sub { margin: var(--e-2) 0 0; font-size: 14px; color: var(--indigo-200); }
 
@@ -1147,11 +1147,11 @@ html.con-splash #splash { display: flex; visibility: visible; }
 .paso-hecho::before { content: "✓"; background: var(--primario); border-color: var(--primario); color: #fff; }
 .paso-hecho::after, .paso-actual::after { background: var(--primario); }
 .paso-actual { color: var(--texto); }
-.paso-actual::before { border-color: var(--carmesi-500); box-shadow: 0 0 0 4px rgba(224, 41, 79, .3); color: var(--texto); }
+.paso-actual::before { border-color: var(--cian-500); box-shadow: 0 0 0 4px rgba(6, 182, 212, .3); color: var(--texto); }
 .siguiente {
     display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); flex-wrap: wrap;
     margin-top: var(--e-5); padding: var(--e-4);
-    background: var(--carmesi-50); border: 1px solid var(--aviso-borde); border-radius: var(--r-m);
+    background: var(--cian-50); border: 1px solid var(--aviso-borde); border-radius: var(--r-m);
 }
 .siguiente p { margin: 0; font-weight: 600; }
 .siguiente .suave { display: block; font-weight: 400; }
@@ -1170,7 +1170,7 @@ html.con-splash #splash { display: flex; visibility: visible; }
     transition: box-shadow var(--rapido) ease;
 }
 .tarea:hover { text-decoration: none; box-shadow: var(--sombra-2); }
-.tarea-icono { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--carmesi-500); color: #fff; font-weight: 800; }
+.tarea-icono { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--cian-500); color: var(--indigo-950); font-weight: 800; }
 .tarea strong { display: block; font-size: 15px; }
 .tarea .suave { color: inherit; opacity: .85; }
 .tarea-cta { margin-left: auto; font-weight: 700; white-space: nowrap; }
@@ -1221,7 +1221,7 @@ tfoot td { background: var(--fondo-alt); font-weight: 700; border-top: 1px solid
     .tabla-apilable td:first-child { font-weight: 600; }
     .tabla-apilable tfoot td { background: transparent; border: 0; }
     .tabla-apilable .fila-proxima td:first-child { box-shadow: none; }
-    .tabla-apilable .fila-proxima { box-shadow: inset 3px 0 0 var(--carmesi-500); }
+    .tabla-apilable .fila-proxima { box-shadow: inset 3px 0 0 var(--cian-500); }
 }
 
 /* --- Avisos temporales (toasts) --- */
@@ -1274,14 +1274,14 @@ tfoot td { background: var(--fondo-alt); font-weight: 700; border-top: 1px solid
 .capacidad-pista { display: flex; height: 10px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, .14); }
 .capacidad-pista > span { display: block; height: 100%; transition: width .25s ease; }
 .capacidad-comp { background: var(--indigo-200); }
-.capacidad-cuota { background: var(--carmesi-500); }
+.capacidad-cuota { background: var(--cian-500); }
 .capacidad-exceso { background: #FF8A7E; }
 .capacidad-leyenda { display: flex; justify-content: space-between; gap: var(--e-2); margin: 6px 0 0; font-size: 12px; color: var(--indigo-200); }
 
 /* --- Estados vacíos con ilustración --- */
 .vacio::before {
     content: ""; display: block; width: 64px; height: 64px; margin: 0 auto var(--e-3);
-    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%235B54C9' stroke-width='2' stroke-dasharray='4 5'/%3E%3Cellipse cx='32' cy='40' rx='14' ry='5' fill='%23E0294F' opacity='.35'/%3E%3Cellipse cx='32' cy='35' rx='14' ry='5' fill='%23E0294F' opacity='.6'/%3E%3Cellipse cx='32' cy='30' rx='14' ry='5' fill='%23E0294F'/%3E%3C/svg%3E");
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%235B54C9' stroke-width='2' stroke-dasharray='4 5'/%3E%3Cellipse cx='32' cy='40' rx='14' ry='5' fill='%2306B6D4' opacity='.35'/%3E%3Cellipse cx='32' cy='35' rx='14' ry='5' fill='%2306B6D4' opacity='.6'/%3E%3Cellipse cx='32' cy='30' rx='14' ry='5' fill='%2306B6D4'/%3E%3C/svg%3E");
 }
 
 /* --- Responsive de las mejoras --- */
@@ -1321,27 +1321,13 @@ tfoot td { background: var(--fondo-alt); font-weight: 700; border-top: 1px solid
 
 
 /* =====================================================================
-   20. Capa futurista (Índigo + Carmesí)
+   20. Capa futurista (Índigo + Cian)
    ===================================================================== */
-/* Encabezado oscuro con filete de luz */
-.barra {
-    background: linear-gradient(180deg, var(--indigo-950), var(--indigo-900));
-    border-bottom: 0;
-    box-shadow: 0 1px 0 rgba(139, 133, 240, .25), 0 8px 30px rgba(15, 12, 51, .25);
-}
+/* Encabezado claro con un filete de luz fino */
 .barra::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
-    background: linear-gradient(90deg, transparent, var(--indigo-500) 25%, var(--carmesi-500) 75%, transparent);
-    opacity: .9;
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--indigo-500) 30%, var(--cian-500) 70%, transparent);
 }
-.marca { color: #fff; }
-.marca-sub { color: var(--indigo-200); }
-.menu a { color: var(--indigo-200); }
-.menu a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
-.menu a.activo { background: rgba(139, 133, 240, .2); color: #fff; box-shadow: inset 0 -2px 0 var(--carmesi-500); }
-.tema-btn { background: rgba(255, 255, 255, .06); border-color: rgba(139, 133, 240, .35); color: var(--indigo-200); }
-.tema-btn:hover { background: rgba(255, 255, 255, .14); color: #fff; }
-.barra :focus-visible { outline-color: #fff; }
 
 /* Botones con degradado y brillo */
 .btn { background-image: linear-gradient(135deg, var(--primario), var(--indigo-600)); }
@@ -1352,15 +1338,15 @@ tfoot td { background: var(--fondo-alt); font-weight: 700; border-top: 1px solid
 
 /* Detalles de luz en tarjetas e indicadores */
 .kpi::before { background: linear-gradient(180deg, var(--indigo-500), var(--indigo-700)); }
-.kpi:first-child::before { background: linear-gradient(180deg, var(--carmesi-400), var(--carmesi-600)); }
-.titulo-pagina h1::after { background: linear-gradient(90deg, var(--indigo-500), var(--carmesi-500)); box-shadow: 0 0 12px rgba(224, 41, 79, .5); }
+.kpi:first-child::before { background: linear-gradient(180deg, var(--cian-400), var(--cian-600)); }
+.titulo-pagina h1::after { background: linear-gradient(90deg, var(--indigo-500), var(--cian-500)); box-shadow: 0 0 12px rgba(6, 182, 212, .5); }
 .tarjeta:hover { border-color: var(--indigo-200); }
 .simulador { box-shadow: var(--neon); }
-.siguiente { border-color: var(--carmesi-100); }
+.siguiente { border-color: var(--cian-100); }
 .barra-relleno { box-shadow: 0 0 10px rgba(91, 84, 201, .45); }
 .otp-casilla:focus { box-shadow: var(--neon); }
 .producto-iniciales { background: linear-gradient(135deg, var(--indigo-700), var(--indigo-500)); }
 .avatar-grande, .mini-avatar { background: linear-gradient(135deg, var(--indigo-700), var(--indigo-500)); }
-.pie { border-image: linear-gradient(90deg, var(--indigo-500), var(--carmesi-500)) 1; }
+.pie { border-image: linear-gradient(90deg, var(--indigo-500), var(--cian-500)) 1; }
 .pie { background: linear-gradient(180deg, var(--indigo-900), var(--indigo-950)); }
-.tarea { background: var(--carmesi-50); color: var(--carmesi-700); border-color: var(--carmesi-100); }
+.tarea { background: var(--cian-50); color: var(--cian-700); border-color: var(--cian-100); }
