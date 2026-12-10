@@ -485,6 +485,107 @@
     });
 
     // -----------------------------------------------------------------
+    // 12. Hero: cuadrícula isométrica de cubos iluminada por el cursor
+    //     (canvas 2D sin librerías; sin cursor, la luz recorre el fondo sola)
+    // -----------------------------------------------------------------
+    (function heroCubos() {
+        var hero = document.querySelector('.hero');
+        if (!hero || !hero.getContext && !document.createElement('canvas').getContext) return;
+        var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var cv = document.createElement('canvas');
+        cv.className = 'hero-cubos';
+        cv.setAttribute('aria-hidden', 'true');
+        hero.insertBefore(cv, hero.firstChild);
+        hero.classList.add('hero-3d');
+        var g = cv.getContext('2d');
+        var w = 0, h = 0, dpr = 1, tw = 48, th = 24;
+        var luz = { x: 0, y: 0 }, objetivo = { x: 0, y: 0 }, cursor = false;
+        var raf = 0, visible = true;
+
+        function mezcla(a, b, t) {
+            return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' + Math.round(a[1] + (b[1] - a[1]) * t) + ',' + Math.round(a[2] + (b[2] - a[2]) * t) + ')';
+        }
+        var TOPE_A = [38, 33, 112], TOPE_B = [34, 211, 238];   // índigo -> cian
+        var IZQ_A = [20, 17, 66],   IZQ_B = [14, 116, 144];
+        var DER_A = [28, 24, 90],   DER_B = [8, 145, 178];
+
+        function medir() {
+            var r = hero.getBoundingClientRect();
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
+            cv.width = w * dpr; cv.height = h * dpr;
+            tw = w < 600 ? 34 : 48; th = tw / 2;
+            if (!cursor) { objetivo.x = luz.x = w * .72; objetivo.y = luz.y = h * .45; }
+            dibujar(performance.now());
+        }
+
+        function cubo(cx, cy, alto, k) {
+            // cx, cy: centro de la cara superior; alto: altura del prisma
+            var a = tw / 2 - 2, b = th / 2 - 1;      // media diagonal (deja una junta entre cubos)
+            var t = cy - alto;
+            g.fillStyle = mezcla(IZQ_A, IZQ_B, k);
+            g.beginPath(); g.moveTo(cx - a, t); g.lineTo(cx, t + b * 2); g.lineTo(cx, cy + b * 2 + 0); g.lineTo(cx - a, cy); g.closePath(); g.fill();
+            g.fillStyle = mezcla(DER_A, DER_B, k);
+            g.beginPath(); g.moveTo(cx + a, t); g.lineTo(cx, t + b * 2); g.lineTo(cx, cy + b * 2); g.lineTo(cx + a, cy); g.closePath(); g.fill();
+            g.fillStyle = mezcla(TOPE_A, TOPE_B, k * .85);
+            g.beginPath(); g.moveTo(cx, t - b); g.lineTo(cx + a, t); g.lineTo(cx, t + b); g.lineTo(cx - a, t); g.closePath(); g.fill();
+            if (k > .08) {
+                g.strokeStyle = 'rgba(103, 232, 249,' + (k * .7).toFixed(2) + ')';
+                g.lineWidth = 1;
+                g.stroke();
+            }
+        }
+
+        function dibujar(ms) {
+            var t = quieto ? 0 : ms / 1000;
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            g.clearRect(0, 0, w, h);
+            var R = Math.ceil(w / tw + h / th) + 4;
+            var ox = w / 2, oy = -th * 2;
+            for (var u = -R; u <= R; u++) {
+                for (var v = -R; v <= R; v++) {
+                    var x = ox + (u - v) * tw / 2;
+                    var y = oy + (u + v) * th / 2 + h * .35;
+                    if (x < -tw || x > w + tw || y < -th * 3 || y > h + th * 3) continue;
+                    var dx = x - luz.x, dy = (y - luz.y) * 1.6;
+                    var d = Math.sqrt(dx * dx + dy * dy);
+                    var k = Math.max(0, 1 - d / 300); k = k * k;
+                    var onda = (Math.sin(u * .45 + t * 1.1) + Math.cos(v * .4 - t * .9)) * 3;
+                    var alto = 10 + onda + k * 26;
+                    cubo(x, y, alto, k);
+                }
+            }
+        }
+
+        function bucle(ms) {
+            luz.x += (objetivo.x - luz.x) * .08;
+            luz.y += (objetivo.y - luz.y) * .08;
+            if (!cursor) {
+                var s = ms / 1000;
+                objetivo.x = w * (.5 + .38 * Math.sin(s * .45));
+                objetivo.y = h * (.5 + .3 * Math.sin(s * .7 + 1));
+            }
+            dibujar(ms);
+            raf = visible && !document.hidden ? requestAnimationFrame(bucle) : 0;
+        }
+        function arrancar() { if (!quieto && !raf && visible && !document.hidden) raf = requestAnimationFrame(bucle); }
+
+        medir();
+        if ('ResizeObserver' in window) new ResizeObserver(medir).observe(hero); else window.addEventListener('resize', medir);
+        if (quieto) return;                       // movimiento reducido: un solo cuadro estático
+        hero.addEventListener('pointermove', function (e) {
+            var r = hero.getBoundingClientRect();
+            cursor = true; objetivo.x = e.clientX - r.left; objetivo.y = e.clientY - r.top;
+        });
+        hero.addEventListener('pointerleave', function () { cursor = false; });
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) arrancar(); }).observe(hero);
+        }
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) arrancar(); });
+        arrancar();
+    })();
+
+    // -----------------------------------------------------------------
     // Arranque
     // -----------------------------------------------------------------
     iniciarSplash();
