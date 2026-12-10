@@ -170,7 +170,7 @@ Los tokens (`--indigo-*`, `--carmesi-*`, `--e-1`…`--e-8`, radios 8/10/16 y som
 
 **Tipografía.** *Sea-Dog* (Iconian Fonts, gratuita para uso no comercial) es la voz de marca y se usa **solo en el logotipo y en los títulos de página**; **Plus Jakarta Sans** (400–800) para toda la interfaz, los textos de lectura y las cifras de dinero; JetBrains Mono solo para el código OTP. Las fuentes están en `static/fonts/` (no dependen de Google). La palabra clave del titular del hero va en carmesí neón. El motivo gráfico son las ondas concéntricas de una moneda cayendo al fondo.
 
-**Botones.** `.btn` (principal), `.btn-secundario`, `.btn-peligro`, `.btn-chico` y `.btn-bloque`; 44 px de alto, radio 10. Foco con contorno pino y anillo dorado, `:active` baja 1 px y `:disabled` al 50 %. Con `aria-busy="true"` el texto se oculta y aparece un spinner.
+**Botones.** `.btn` (principal), `.btn-secundario`, `.btn-peligro`, `.btn-chico` y `.btn-bloque`; 44 px de alto, radio 10. Foco con contorno índigo y anillo carmesí, `:active` baja 1 px y `:disabled` al 50 %. Con `aria-busy="true"` el texto se oculta y aparece un spinner.
 
 ![Botón cargando](docs/marca/capturas/boton-cargando-1280.png)
 
