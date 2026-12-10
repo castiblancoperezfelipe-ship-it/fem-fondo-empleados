@@ -5,7 +5,7 @@
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
 <div class="contenedor">
-    <a th:href="@{/prestamos}" class="volver">&larr; Préstamos</a>
+    <nav class="migas" aria-label="Ruta de navegación"><ol><li><a th:href="@{/}">Inicio</a></li><li><a th:href="@{/prestamos}">Préstamos</a></li><li><span aria-current="page">Tipos de préstamo</span></li></ol></nav>
     <div th:replace="~{fragmentos/base :: alertas}"></div>
     <div class="titulo-pagina">
         <h1>Tipos de préstamo</h1>

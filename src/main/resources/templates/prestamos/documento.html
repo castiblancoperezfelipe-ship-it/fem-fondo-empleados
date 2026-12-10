@@ -5,7 +5,7 @@
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
 <div class="contenedor">
-    <a th:href="@{/prestamos/{id}(id=${c.id})}" class="volver">&larr; Préstamo #<span th:text="${c.id}">1</span></a>
+    <nav class="migas" aria-label="Ruta de navegación"><ol><li><a th:href="@{/}">Inicio</a></li><li><a th:href="@{/prestamos}">Préstamos</a></li><li><a th:href="@{/prestamos/{id}(id=${c.id})}">Préstamo #<span th:text="${c.id}">1</span></a></li><li><span aria-current="page">Documento</span></li></ol></nav>
     <div class="acciones mb">
         <button class="btn btn-secundario" type="button" onclick="window.print()">Imprimir</button>
         <a th:if="${firmadoPorAmbos}" class="btn" th:href="@{/prestamos/{id}/pdf(id=${c.id})}">Descargar PDF firmado</a>

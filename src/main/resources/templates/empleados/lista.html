@@ -27,28 +27,70 @@
             <a th:href="@{/empleados}" class="chip">Limpiar</a>
         </p>
 
-        <ul class="productos" role="list" th:unless="${#lists.isEmpty(empleados)}">
-            <li class="producto" th:each="a, it : ${empleados}" th:classappend="${!a.activo} ? 'retirado'"
-                th:style="'animation-delay:' + ${it.index * 40} + 'ms'">
-                <div class="producto-imagen">
-                    <span class="producto-iniciales" th:text="${a.iniciales}" aria-hidden="true">VR</span>
-                    <div class="producto-acciones">
-                        <a th:href="@{/empleados/{id}(id=${a.id})}"
-                           th:attr="aria-label='Ver detalle de ' + ${a.nombreCompleto}">Ver detalle</a>
-                        <a th:href="@{/empleados/{id}/editar(id=${a.id})}"
-                           th:attr="aria-label='Editar a ' + ${a.nombreCompleto}">Editar</a>
+        <!-- Herramientas de la lista: filtros y vista (las maneja fem.js; sin JS se ve la lista completa en tarjetas) -->
+        <div id="lista-empleados" th:unless="${#lists.isEmpty(empleados)}">
+            <div class="barra-herramientas" data-herramientas hidden>
+                <div class="filtros" role="group" aria-label="Filtrar empleados">
+                    <button type="button" class="activo" data-filtro="todos" aria-pressed="true">Todos</button>
+                    <button type="button" data-filtro="activos" aria-pressed="false">Activos</button>
+                    <button type="button" data-filtro="afiliados" aria-pressed="false">Afiliados</button>
+                    <button type="button" data-filtro="sin-afiliar" aria-pressed="false">Sin afiliar</button>
+                </div>
+                <div class="vistas" role="group" aria-label="Tipo de vista">
+                    <button type="button" data-vista-btn="tarjetas" aria-pressed="true" aria-label="Ver como tarjetas" title="Tarjetas">
+                        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                    </button>
+                    <button type="button" data-vista-btn="tabla" aria-pressed="false" aria-label="Ver como tabla" title="Tabla">
+                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+            </div>
+            <p class="conteo-lista suave" id="conteo-lista" aria-live="polite" hidden></p>
+            <p class="vacio" id="lista-sin-resultados" hidden>Ningún empleado coincide con lo que escribiste.</p>
+
+            <ul class="productos" role="list">
+                <li class="producto" th:each="a, it : ${empleados}" th:classappend="${!a.activo} ? 'retirado'"
+                    th:style="'animation-delay:' + ${it.index * 40} + 'ms'"
+                    th:attr="data-activo=${a.activo},data-afiliado=${a.afiliado},data-texto=${#strings.toLowerCase(a.nombreCompleto + ' ' + a.documento + ' ' + a.cargo.nombre)}">
+                    <div class="producto-imagen">
+                        <span class="producto-iniciales" th:text="${a.iniciales}" aria-hidden="true">VR</span>
+                        <div class="producto-acciones">
+                            <a th:href="@{/empleados/{id}(id=${a.id})}"
+                               th:attr="aria-label='Ver detalle de ' + ${a.nombreCompleto}">Ver detalle</a>
+                            <a th:href="@{/empleados/{id}/editar(id=${a.id})}"
+                               th:attr="aria-label='Editar a ' + ${a.nombreCompleto}">Editar</a>
+                        </div>
                     </div>
+                    <div class="producto-info">
+                        <a class="producto-nombre" th:href="@{/empleados/{id}(id=${a.id})}" th:text="${a.nombreCompleto}">Nombre</a>
+                        <p class="producto-dato" th:text="${a.cargo.nombre}">Cargo</p>
+                        <p class="producto-dato tabular" th:text="'C.C. ' + ${a.documento}">C.C.</p>
+                        <p class="producto-dato" th:text="${a.afiliado} ? 'Afiliado al fondo' : 'No afiliado'">Afiliado</p>
+                        <span class="etiqueta" th:classappend="${a.activo} ? 'e-activo' : 'e-inactivo'"
+                              th:text="${a.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                    </div>
+                </li>
+            </ul>
+
+            <!-- Vista de tabla (alternativa a las tarjetas) -->
+            <div class="vista-tabla">
+                <div class="tabla-caja">
+                    <table>
+                        <thead><tr><th scope="col">Empleado</th><th scope="col">Cargo</th><th scope="col">Documento</th><th scope="col">Fondo</th><th scope="col">Estado</th><th scope="col"><span class="oculto">Acciones</span></th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${empleados}" th:attr="data-activo=${a.activo},data-afiliado=${a.afiliado},data-texto=${#strings.toLowerCase(a.nombreCompleto + ' ' + a.documento + ' ' + a.cargo.nombre)}">
+                            <td><span class="mini-avatar" aria-hidden="true" th:text="${a.iniciales}">VR</span><a class="enlace-texto" th:href="@{/empleados/{id}(id=${a.id})}" th:text="${a.nombreCompleto}">Nombre</a></td>
+                            <td th:text="${a.cargo.nombre}">Cargo</td>
+                            <td class="tabular" th:text="${a.documento}">123</td>
+                            <td th:text="${a.afiliado} ? 'Afiliado' : 'No afiliado'">Afiliado</td>
+                            <td><span class="etiqueta" th:classappend="${a.activo} ? 'e-activo' : 'e-inactivo'" th:text="${a.activo} ? 'Activo' : 'Inactivo'">Activo</span></td>
+                            <td class="num"><a th:href="@{/empleados/{id}/editar(id=${a.id})}">Editar</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <div class="producto-info">
-                    <a class="producto-nombre" th:href="@{/empleados/{id}(id=${a.id})}" th:text="${a.nombreCompleto}">Nombre</a>
-                    <p class="producto-dato" th:text="${a.cargo.nombre}">Cargo</p>
-                    <p class="producto-dato tabular" th:text="'C.C. ' + ${a.documento}">C.C.</p>
-                    <p class="producto-dato" th:text="${a.afiliado} ? 'Afiliado al fondo' : 'No afiliado'">Afiliado</p>
-                    <span class="etiqueta" th:classappend="${a.activo} ? 'e-activo' : 'e-inactivo'"
-                          th:text="${a.activo} ? 'Activo' : 'Inactivo'">Activo</span>
-                </div>
-            </li>
-        </ul>
+            </div>
+        </div>
 
         <div class="tarjeta estado-vacio" th:if="${#lists.isEmpty(empleados)}">
             <p class="sub">No se encontraron empleados.</p>

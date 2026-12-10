@@ -5,7 +5,7 @@
 <header th:replace="~{fragmentos/base :: barra}"></header>
 <main id="contenido">
 <div class="contenedor">
-    <a th:href="@{/empleados}" class="volver">&larr; Empleados</a>
+    <nav class="migas" aria-label="Ruta de navegación"><ol><li><a th:href="@{/}">Inicio</a></li><li><a th:href="@{/empleados}">Empleados</a></li><li><span aria-current="page">Cargos</span></li></ol></nav>
     <div th:replace="~{fragmentos/base :: alertas}"></div>
     <div class="titulo-pagina">
         <h1>Cargos</h1>

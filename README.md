@@ -169,7 +169,7 @@ El isotipo también es el favicon (`static/img/isotipo.svg`).
 
 Los tokens (`--pino-*`, `--oro-*`, `--e-1`…`--e-8`, radios 8/10/16 y sombras con tinte verde) están en la sección 1 de `estilos.css`.
 
-**Tipografía.** Dos voces con roles claros: **Fraunces** (serif con carácter, 600–800) es la voz de marca y se usa en el logotipo y los títulos; **Plus Jakarta Sans** (400–800) para la interfaz, los textos de lectura y las cifras de dinero (numerales tabulares); JetBrains Mono solo para el código OTP. En el hero, la palabra clave del titular va en cursiva dorada. El motivo gráfico son las ondas concéntricas de una moneda cayendo al fondo.
+**Tipografía.** *Sea-Dog* (Iconian Fonts, gratuita para uso no comercial) es la voz de marca y se usa **solo en el logotipo y en los títulos de página**; **Plus Jakarta Sans** (400–800) para toda la interfaz, los textos de lectura y las cifras de dinero; JetBrains Mono solo para el código OTP. Las fuentes están en `static/fonts/` (no dependen de Google). La palabra clave del titular del hero va en dorado. El motivo gráfico son las ondas concéntricas de una moneda cayendo al fondo.
 
 **Botones.** `.btn` (principal), `.btn-secundario`, `.btn-peligro`, `.btn-chico` y `.btn-bloque`; 44 px de alto, radio 10. Foco con contorno pino y anillo dorado, `:active` baja 1 px y `:disabled` al 50 %. Con `aria-busy="true"` el texto se oculta y aparece un spinner.
 
@@ -199,6 +199,8 @@ Los tokens (`--pino-*`, `--oro-*`, `--e-1`…`--e-8`, radios 8/10/16 y sombras c
 | ![Solicitar préstamo móvil](docs/marca/capturas/prestamo-nuevo-390.png) | ![Firmar móvil](docs/marca/capturas/firmar-390.png) |
 
 El PDF del préstamo firmado usa la misma paleta: encabezados en Pino, fondo `#EFF6F4` y una línea dorada bajo el título.
+
+**Mejoras de experiencia.** Línea de progreso del préstamo con «siguiente paso»; código OTP en seis casillas con cuenta regresiva; solicitud con deslizadores, monto formateado y barra de capacidad de pago; modal de confirmación accesible; tareas pendientes en el inicio; tablas que se apilan en móvil; lista de empleados con búsqueda en vivo, filtros y vista de tabla; avisos temporales; migas de pan y barra de navegación inferior en móvil; aviso de modo de prueba; fechas relativas; tema claro y oscuro (botón en el encabezado).
 
 ## Modelo de datos
 
