@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' · FEM'">FEM</title>
     <link rel="icon" href="/img/isotipo.svg">
-    <meta name="theme-color" content="#0B3B35">
+    <meta name="theme-color" content="#17134F">
     <!-- Fuentes autoalojadas (static/fonts): sin depender de Google -->
     <link rel="preload" href="/fonts/PlusJakartaSans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/Fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" th:href="@{/css/fuentes.css(v='4')}">
-    <link rel="stylesheet" th:href="@{/css/estilos.css(v='4')}">
+    <link rel="stylesheet" th:href="@{/css/fuentes.css(v='5')}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css(v='5')}">
     <!-- Tema claro/oscuro: se decide antes del primer pintado (preferencia guardada o la del sistema) -->
     <script>
         try {
@@ -30,7 +30,7 @@
         } catch (e) { /* sessionStorage no disponible: sin splash */ }
     </script>
     <noscript><style>html.con-splash body { visibility: visible; } #splash { display: none !important; }</style></noscript>
-    <script defer th:src="@{/js/fem.js(v='4')}"></script>
+    <script defer th:src="@{/js/fem.js(v='5')}"></script>
 </head>
 <body>
 
@@ -46,9 +46,9 @@
     <div class="barra-contenido">
         <a th:href="@{/}" class="marca" aria-label="FEM, fondo de empleados. Ir al inicio">
             <svg class="marca-isotipo" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-                <rect x="0" y="0" width="64" height="64" rx="16" fill="#0E5A50"/>
-                <path d="M19 50V20a6 6 0 0 1 6-6h21v9H28.5v6H40v8.5H28.5V50z" fill="#FFFFFF"/>
-                <circle cx="44.5" cy="44.5" r="5.5" fill="#E9B949"/>
+                <rect x="0" y="0" width="64" height="64" rx="16" fill="#FFFFFF"/>
+                <path d="M19 50V20a6 6 0 0 1 6-6h21v9H28.5v6H40v8.5H28.5V50z" fill="#2B2675"/>
+                <circle cx="44.5" cy="44.5" r="5.5" fill="#E0294F"/>
             </svg>
             <span class="marca-nombre">FEM</span>
             <span class="marca-sub">FONDO DE EMPLEADOS</span>
@@ -90,8 +90,8 @@
 <footer th:fragment="pie" class="pie">
     <svg class="pie-isotipo" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true" focusable="false">
         <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
-        <path d="M19 50V20a6 6 0 0 1 6-6h21v9H28.5v6H40v8.5H28.5V50z" fill="#0E5A50"/>
-        <circle cx="44.5" cy="44.5" r="5.5" fill="#E9B949"/>
+        <path d="M19 50V20a6 6 0 0 1 6-6h21v9H28.5v6H40v8.5H28.5V50z" fill="#2B2675"/>
+        <circle cx="44.5" cy="44.5" r="5.5" fill="#E0294F"/>
     </svg>
     <p>Fondo de Empleados FEM · Taller SENA ADSO · Escenario de práctica · <a th:href="@{/whatsapp}">Bandeja de WhatsApp</a></p>
 
@@ -134,9 +134,9 @@
         <div class="carga-contenido">
             <div class="carga-logo">
                 <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" focusable="false">
-                <rect width="64" height="64" rx="16" fill="#0E5A50"/>
+                <rect width="64" height="64" rx="16" fill="#2B2675"/>
                 <path d="M19 50V20a6 6 0 0 1 6-6h21v9H28.5v6H40v8.5H28.5V50z" fill="#FFFFFF"/>
-                <circle class="moneda" cx="44.5" cy="44.5" r="5.5" fill="#E9B949"/>
+                <circle class="moneda" cx="44.5" cy="44.5" r="5.5" fill="#E0294F"/>
             </svg>
                 <span class="carga-anillo" aria-hidden="true"></span>
             </div>
@@ -150,8 +150,8 @@
         <div class="carga-logo">
             <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" focusable="false">
                 <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
-                <path d="M19 50V20a6 6 0 0 1 6-6h21v9H28.5v6H40v8.5H28.5V50z" fill="#0E5A50"/>
-                <circle class="moneda" cx="44.5" cy="44.5" r="5.5" fill="#E9B949"/>
+                <path d="M19 50V20a6 6 0 0 1 6-6h21v9H28.5v6H40v8.5H28.5V50z" fill="#2B2675"/>
+                <circle class="moneda" cx="44.5" cy="44.5" r="5.5" fill="#E0294F"/>
             </svg>
             <span class="carga-anillo"></span>
         </div>

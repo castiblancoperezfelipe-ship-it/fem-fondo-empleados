@@ -27,12 +27,12 @@ public class PdfPrestamoServicio {
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
-    // Identidad FEM: Verde Pino (principal), Oro Ahorro (acento) y fondo pino-50
-    private static final Color PINO = new Color(0x0E, 0x5A, 0x50);
-    private static final Color ORO = new Color(0xE9, 0xB9, 0x49);
-    private static final Color FONDO = new Color(0xEF, 0xF6, 0xF4);
+    // Identidad FEM: Índigo (principal), Carmesí (acento) y fondo índigo-50
+    private static final Color INDIGO = new Color(0x2B, 0x26, 0x75);
+    private static final Color CARMESI = new Color(0x7C, 0x01, 0x16);
+    private static final Color FONDO = new Color(0xF3, 0xF2, 0xFC);
 
-    private static final Font TITULO = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, PINO);
+    private static final Font TITULO = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, INDIGO);
     private static final Font SUBTITULO = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11);
     private static final Font NORMAL = FontFactory.getFont(FontFactory.HELVETICA, 10);
     private static final Font NEGRITA = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10);
@@ -64,8 +64,8 @@ public class PdfPrestamoServicio {
         doc.add(new Paragraph("FEM · Fondo de Empleados", TITULO));
         doc.add(new Paragraph("Documento de préstamo #" + p.getId() + " (pagaré y plan de pagos)", SUBTITULO));
         doc.add(new Paragraph("Generado el " + LocalDateTime.now().format(FECHA_HORA), CHICA));
-        // Línea dorada bajo el encabezado
-        doc.add(new Chunk(new LineSeparator(2f, 100f, ORO, Element.ALIGN_CENTER, -4f)));
+        // Línea carmesí bajo el encabezado
+        doc.add(new Chunk(new LineSeparator(2f, 100f, CARMESI, Element.ALIGN_CENTER, -4f)));
         doc.add(Chunk.NEWLINE);
 
         PdfPTable datos = new PdfPTable(new float[]{1.3f, 2f});
@@ -96,7 +96,7 @@ public class PdfPrestamoServicio {
         plan.setHeaderRows(1);
         for (String t : new String[]{"#", "Vence", "Cuota", "Abono capital", "Interés", "Saldo"}) {
             PdfPCell c = new PdfPCell(new Phrase(t, CHICA_NEGRITA));
-            c.setBackgroundColor(PINO);
+            c.setBackgroundColor(INDIGO);
             c.setPadding(4);
             plan.addCell(c);
         }
